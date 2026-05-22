@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Appointment Management — Medical AI System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+    <script src="js/navigation.js"></script>
+    
+    <div class="management-container">
+        <header class="management-header">
+            <h1>📅 Appointment Management</h1>
+            <p>View, cancel, or reschedule your appointments</p>
+        </header>
+
+        <main class="management-main">
+            <!-- Filter and Search -->
+            <section class="filter-section">
+                <div class="filter-card">
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="statusFilter">Status</label>
+                            <select id="statusFilter" onchange="filterAppointments()">
+                                <option value="all">All Appointments</option>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="dateFilter">Date Range</label>
+                            <select id="dateFilter" onchange="filterAppointments()">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="year">This Year</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="searchInput">Search</label>
+                            <input type="text" id="searchInput" placeholder="Search by doctor, hospital..." onkeyup="filterAppointments()">
+                        </div>
+                        <button class="btn btn-primary" onclick="bookNewAppointment()">📅 Book New Appointment</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments List -->
+            <section class="appointments-section">
+                <div class="appointments-card">
+                    <h2>Your Appointments</h2>
+                    <div id="appointmentsList">
+                        <!-- Appointments will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointment Details Modal -->
+            <div id="appointmentModal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modalTitle">Appointment Details</h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                    </div>
+                    <div class="modal-body" id="modalBody">
+                        <!-- Appointment details will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reschedule Modal -->
+            <div id="rescheduleModal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Reschedule Appointment</h3>
+                        <button class="close-btn" onclick="closeRescheduleModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="rescheduleForm">
+                            <div class="form-group">
+                                <label for="newDate">New Date</label>
+                                <input type="date" id="newDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="newTime">New Time</label>
+                                <select id="newTime" required>
+                                    <option value="">Select time slot</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rescheduleReason">Reason for Rescheduling</label>
+                                <textarea id="rescheduleReason" rows="3" placeholder="Please provide a reason..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="closeRescheduleModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Confirm Reschedule</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cancel Confirmation Modal -->
+            <div id="cancelModal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Cancel Appointment</h3>
+                        <button class="close-btn" onclick="closeCancelModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="cancel-warning">
+                            <p>⚠️ Are you sure you want to cancel this appointment?</p>
+                            <p id="cancelAppointmentDetails"></p>
+                        </div>
+                        <form id="cancelForm">
+                            <div class="form-group">
+                                <label for="cancelReason">Reason for Cancellation</label>
+                                <select id="cancelReason" required>
+                                    <option value="">Select reason</option>
+                                    <option value="feeling-better">Feeling better</option>
+                                    <option value="emergency">Medical emergency</option>
+                                    <option value="schedule-conflict">Schedule conflict</option>
+                                    <option value="transportation">Transportation issue</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cancelNotes">Additional Notes</label>
+                                <textarea id="cancelNotes" rows="3" placeholder="Please provide additional details..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="closeCancelModal()">Keep Appointment</button>
+                                <button type="submit" class="btn btn-danger">Cancel Appointment</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        // Global state
+        let appointments = [];
+        let currentAppointment = null;
+        let filteredAppointments = [];
+
+        // Load appointments on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAppointments();
+        });
+
+        // Load appointments from server
+        async function loadAppointments() {
+            try {
+                const response = await MedicalAI.request('/appointments/list');
+                
+                if (response.success) {
+                    appointments = response.appointments;
+                    filteredAppointments = [...appointments];
+                    displayAppointments();
+                } else {
+                    throw new Error(response.error || 'Failed to load appointments');
+                }
+            } catch (error) {
+                console.error('Load appointments error:', error);
+                displayError('Failed to load appointments: ' + error.message);
+            }
+        }
+
+        // Display appointments
+        function displayAppointments() {
+            const appointmentsList = document.getElementById('appointmentsList');
+            
+            if (filteredAppointments.length === 0) {
+                appointmentsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📅</div>
+                        <h3>No appointments found</h3>
+                        <p>Book your first appointment to get started</p>
+                        <button class="btn btn-primary" onclick="bookNewAppointment()">Book Appointment</button>
+                    </div>
+                `;
+                return;
+            }
+
+            appointmentsList.innerHTML = filteredAppointments.map(appointment => {
+                const statusClass = getStatusClass(appointment.status);
+                const statusIcon = getStatusIcon(appointment.status);
+                const appointmentDate = new Date(appointment.date);
+                const isUpcoming = appointmentDate > new Date() && 
+                                   ['scheduled', 'confirmed', 'priority'].includes(appointment.status);
+                
+                return `
+                    <div class="appointment-item ${statusClass}">
+                        <div class="appointment-header">
+                            <div class="appointment-info">
+                                <h3>${appointment.doctor.name}</h3>
+                                <p class="speciality">${appointment.speciality.name}</p>
+                                <p class="hospital">${appointment.hospital.name}</p>
+                            </div>
+                            <div class="appointment-status">
+                                <span class="status-badge ${statusClass}">
+                                    ${statusIcon} ${appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="appointment-details">
+                            <div class="detail-item">
+                                <span class="detail-label">📅 Date:</span>
+                                <span class="detail-value">${appointmentDate.toLocaleDateString()}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">⏰ Time:</span>
+                                <span class="detail-value">${appointment.time}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">📍 Location:</span>
+                                <span class="detail-value">${appointment.hospital.address}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">🆔 ID:</span>
+                                <span class="detail-value">#${appointment.id}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="appointment-actions">
+                            <button class="btn btn-secondary" onclick="viewAppointmentDetails(${appointment.id})">
+                                👁️ View Details
+                            </button>
+                            ${isUpcoming ? `
+                                <button class="btn btn-primary" onclick="openRescheduleModal(${appointment.id})">
+                                    🔄 Reschedule
+                                </button>
+                                <button class="btn btn-danger" onclick="openCancelModal(${appointment.id})">
+                                    ❌ Cancel
+                                </button>
+                            ` : ''}
+                            ${appointment.status === 'completed' ? `
+                                <button class="btn btn-primary" onclick="bookFollowUp(${appointment.id})">
+                                    📋 Book Follow-up
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter appointments
+        function filterAppointments() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredAppointments = appointments.filter(appointment => {
+                // Status filter
+                if (statusFilter !== 'all' && appointment.status !== statusFilter) {
+                    return false;
+                }
+
+                // Date filter
+                if (dateFilter !== 'all') {
+                    const appointmentDate = new Date(appointment.date);
+                    const today = new Date();
+                    
+                    switch (dateFilter) {
+                        case 'today':
+                            if (appointmentDate.toDateString() !== today.toDateString()) return false;
+                            break;
+                        case 'week':
+                            const weekFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                            if (appointmentDate < today || appointmentDate > weekFromNow) return false;
+                            break;
+                        case 'month':
+                            if (appointmentDate.getMonth() !== today.getMonth() || 
+                                appointmentDate.getFullYear() !== today.getFullYear()) return false;
+                            break;
+                        case 'year':
+                            if (appointmentDate.getFullYear() !== today.getFullYear()) return false;
+                            break;
+                    }
+                }
+
+                // Search filter
+                if (searchTerm) {
+                    const searchFields = [
+                        appointment.doctor.name,
+                        appointment.speciality.name,
+                        appointment.hospital.name,
+                        appointment.hospital.address
+                    ].join(' ').toLowerCase();
+                    
+                    if (!searchFields.includes(searchTerm)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            displayAppointments();
+        }
+
+        // View appointment details
+        function viewAppointmentDetails(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (!appointment) return;
+
+            currentAppointment = appointment;
+            
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalTitle.textContent = 'Appointment Details';
+            
+            const appointmentDate = new Date(appointment.date);
+            
+            modalBody.innerHTML = `
+                <div class="appointment-detail-modal">
+                    <div class="detail-section">
+                        <h4>👨‍⚕️ Doctor Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-row">
+                                <span class="label">Name:</span>
+                                <span class="value">${appointment.doctor.name}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Speciality:</span>
+                                <span class="value">${appointment.speciality.name}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Experience:</span>
+                                <span class="value">${appointment.doctor.experience}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Rating:</span>
+                                <span class="value">⭐ ${appointment.doctor.rating || (4.2 + (Math.random() * 0.7)).toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>🏥 Hospital Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-row">
+                                <span class="label">Name:</span>
+                                <span class="value">${appointment.hospital.name}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Address:</span>
+                                <span class="value">${appointment.hospital.address}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Phone:</span>
+                                <span class="value">${appointment.hospital.phone}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Rating:</span>
+                                <span class="value">⭐ ${appointment.hospital.rating || (4.2 + (Math.random() * 0.7)).toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>📅 Appointment Details</h4>
+                        <div class="detail-grid">
+                            <div class="detail-row">
+                                <span class="label">Date:</span>
+                                <span class="value">${appointmentDate.toLocaleDateString()}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Time:</span>
+                                <span class="value">${appointment.time}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Status:</span>
+                                <span class="value status-badge ${getStatusClass(appointment.status)}">
+                                    ${getStatusIcon(appointment.status)} ${appointment.status}
+                                </span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Appointment ID:</span>
+                                <span class="value">#${appointment.id}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Booked on:</span>
+                                <span class="value">${new Date(appointment.createdAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${appointment.notes ? `
+                        <div class="detail-section">
+                            <h4>📝 Notes</h4>
+                            <p>${appointment.notes}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+                        ${appointment.status === 'confirmed' && appointmentDate > new Date() ? `
+                            <button class="btn btn-primary" onclick="openRescheduleModal(${appointment.id})">
+                                🔄 Reschedule
+                            </button>
+                            <button class="btn btn-danger" onclick="openCancelModal(${appointment.id})">
+                                ❌ Cancel
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-secondary" onclick="getDirections('${appointment.hospital.lat}', '${appointment.hospital.lng}')">
+                            🗺️ Get Directions
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('appointmentModal').style.display = 'block';
+        }
+
+        // Open reschedule modal
+        function openRescheduleModal(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (!appointment) return;
+
+            currentAppointment = appointment;
+            
+            // Set minimum date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('newDate').min = tomorrow.toISOString().split('T')[0];
+            document.getElementById('newDate').value = tomorrow.toISOString().split('T')[0];
+            
+            // Load available time slots
+            loadAvailableTimeSlots(tomorrow.toISOString().split('T')[0]);
+            
+            document.getElementById('rescheduleModal').style.display = 'block';
+        }
+
+        // Load available time slots for rescheduling
+        async function loadAvailableTimeSlots(date) {
+            try {
+                const response = await MedicalAI.request('/appointments/available-slots', {
+                    method: 'POST',
+                    body: {
+                        date: date,
+                        doctorId: currentAppointment.doctor.id,
+                        hospitalId: currentAppointment.hospital.id
+                    }
+                });
+
+                const timeSelect = document.getElementById('newTime');
+                timeSelect.innerHTML = '<option value="">Select time slot</option>';
+
+                if (response.success && response.slots) {
+                    response.slots.forEach(slot => {
+                        const option = document.createElement('option');
+                        option.value = slot.time;
+                        option.textContent = `${slot.time} ${slot.available ? '' : '(Booked)'}`;
+                        option.disabled = !slot.available;
+                        timeSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading time slots:', error);
+            }
+        }
+
+        // Handle reschedule form submission
+        document.getElementById('rescheduleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const rescheduleData = {
+                appointmentId: currentAppointment.id,
+                newDate: document.getElementById('newDate').value,
+                newTime: document.getElementById('newTime').value,
+                reason: document.getElementById('rescheduleReason').value
+            };
+
+            try {
+                const response = await MedicalAI.request('/appointments/reschedule', {
+                    method: 'POST',
+                    body: rescheduleData
+                });
+
+                if (response.success) {
+                    alert('Appointment rescheduled successfully!');
+                    closeRescheduleModal();
+                    loadAppointments();
+                } else {
+                    throw new Error(response.error || 'Rescheduling failed');
+                }
+            } catch (error) {
+                console.error('Reschedule error:', error);
+                alert('Failed to reschedule appointment: ' + error.message);
+            }
+        });
+
+        // Open cancel modal
+        function openCancelModal(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (!appointment) return;
+
+            currentAppointment = appointment;
+            
+            const appointmentDate = new Date(appointment.date);
+            document.getElementById('cancelAppointmentDetails').innerHTML = `
+                <strong>${appointment.doctor.name}</strong> - ${appointment.speciality.name}<br>
+                ${appointmentDate.toLocaleDateString()} at ${appointment.time}<br>
+                ${appointment.hospital.name}
+            `;
+            
+            document.getElementById('cancelModal').style.display = 'block';
+        }
+
+        // Handle cancel form submission
+        document.getElementById('cancelForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const cancelData = {
+                appointmentId: currentAppointment.id,
+                reason: document.getElementById('cancelReason').value,
+                notes: document.getElementById('cancelNotes').value
+            };
+
+            try {
+                const response = await MedicalAI.request('/appointments/cancel', {
+                    method: 'POST',
+                    body: cancelData
+                });
+
+                if (response.success) {
+                    alert('Appointment cancelled successfully!');
+                    closeCancelModal();
+                    loadAppointments();
+                } else {
+                    throw new Error(response.error || 'Cancellation failed');
+                }
+            } catch (error) {
+                console.error('Cancel error:', error);
+                alert('Failed to cancel appointment: ' + error.message);
+            }
+        });
+
+        // Book new appointment
+        function bookNewAppointment() {
+            window.location.href = '/ai-booking.html';
+        }
+
+        // Book follow-up appointment
+        function bookFollowUp(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (!appointment) return;
+            
+            // Store follow-up context and redirect to booking
+            localStorage.setItem('followUpContext', JSON.stringify({
+                previousAppointment: appointment,
+                doctorId: appointment.doctor.id,
+                specialityId: appointment.speciality.id,
+                hospitalId: appointment.hospital.id
+            }));
+            
+            window.location.href = '/ai-booking.html';
+        }
+
+        // Get directions
+        function getDirections(lat, lng) {
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+            window.open(url, '_blank');
+        }
+
+        // Modal functions
+        function closeModal() {
+            document.getElementById('appointmentModal').style.display = 'none';
+        }
+
+        function closeRescheduleModal() {
+            document.getElementById('rescheduleModal').style.display = 'none';
+            document.getElementById('rescheduleForm').reset();
+        }
+
+        function closeCancelModal() {
+            document.getElementById('cancelModal').style.display = 'none';
+            document.getElementById('cancelForm').reset();
+        }
+
+        // Helper functions
+        function getStatusClass(status) {
+            const statusClasses = {
+                'scheduled': 'status-confirmed',
+                'confirmed': 'status-confirmed',
+                'completed': 'status-completed',
+                'cancelled': 'status-cancelled',
+                'rescheduled': 'status-rescheduled',
+                'priority': 'status-priority'
+            };
+            return statusClasses[status] || 'status-unknown';
+        }
+
+        function getStatusIcon(status) {
+            const statusIcons = {
+                'scheduled': '📅',
+                'confirmed': '✅',
+                'completed': '✅',
+                'cancelled': '❌',
+                'rescheduled': '🔄',
+                'priority': '🚨'
+            };
+            return statusIcons[status] || '❓';
+        }
+
+        function displayError(message) {
+            const appointmentsList = document.getElementById('appointmentsList');
+            appointmentsList.innerHTML = `
+                <div class="error-state">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Error</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="loadAppointments()">Try Again</button>
+                </div>
+            `;
+        }
+
+        // Handle date change in reschedule modal
+        document.getElementById('newDate').addEventListener('change', function() {
+            loadAvailableTimeSlots(this.value);
+        });
+
+        // Close modals by clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        });
+    </script>
+    
+    <style>
+        .management-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .management-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .management-header h1 {
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .management-header p {
+            color: var(--muted);
+        }
+
+        .filter-card,
+        .appointments-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .appointment-item {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .appointment-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .appointment-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+        }
+
+        .appointment-info .speciality {
+            color: var(--primary);
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .appointment-info .hospital {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-rescheduled {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-priority {
+            background: #ffe0e0;
+            color: #d63031;
+            border: 1px solid #ff7675;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(214, 48, 49, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+        }
+
+        .appointment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .detail-value {
+            color: var(--muted);
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .empty-state,
+        .error-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-icon,
+        .error-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .appointment-detail-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-section h4 {
+            margin: 0 0 1rem 0;
+            color: var(--text);
+        }
+
+        .detail-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .detail-row .label {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .detail-row .value {
+            color: var(--muted);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .cancel-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .appointment-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .appointment-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .appointment-actions {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</body>
+</html>

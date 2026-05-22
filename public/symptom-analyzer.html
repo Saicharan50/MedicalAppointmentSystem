@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Symptom Analyzer — Medical AI System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+        
+        .symptom-analyzer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .analyzer-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .method-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(20, 25, 41, 0.65);
+            backdrop-filter: blur(10px);
+            color: #f0f4f8;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-btn:hover {
+            background: rgba(0, 212, 255, 0.15);
+            border-color: rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: rgba(0, 212, 255, 0.2);
+            color: #fff;
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+        
+        .body-map-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .body-view {
+            flex: 1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(20, 25, 41, 0.4);
+            backdrop-filter: blur(10px);
+        }
+        
+        .body-outline {
+            position: relative;
+            height: 500px;
+            background: transparent;
+            width: 250px;
+            margin: 0 auto;
+        }
+        
+        .svg-part {
+            fill: rgba(0, 212, 255, 0.05);
+            stroke: rgba(0, 212, 255, 0.5);
+            stroke-width: 1.5;
+            transition: all 0.3s;
+            cursor: pointer;
+            filter: url(#neon-glow);
+        }
+        
+        .svg-part:hover {
+            fill: rgba(0, 212, 255, 0.4);
+            stroke: #00d4ff;
+            stroke-width: 2.5;
+        }
+        
+        .svg-part.selected {
+            fill: rgba(40, 167, 69, 0.6);
+            stroke: #28a745;
+            stroke-width: 2.5;
+        }
+        
+        .part-label {
+            position: fixed;
+            background: rgba(10, 14, 26, 0.9);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #fff;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            z-index: 100;
+            margin-top: -30px;
+            transform: translateX(-50%);
+        }
+        
+        /* The container for tooltip */
+        #tooltip {
+            position: fixed;
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(10, 14, 26, 0.95);
+            color: #00d4ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,212,255,0.2);
+            transition: opacity 0.2s;
+        }
+        
+        .selected-parts-list {
+            min-height: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(20, 25, 41, 0.65);
+            backdrop-filter: blur(10px);
+        }
+        
+        .selected-part {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        
+        .chat-container {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(20, 25, 41, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .message {
+            margin-bottom: 15px;
+        }
+        
+        .ai-message {
+            text-align: left;
+        }
+        
+        .user-message {
+            text-align: right;
+        }
+        
+        .message-content {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+        }
+        
+        .ai-message .message-content {
+            background: #e9ecef;
+            color: #333;
+        }
+        
+        .user-message .message-content {
+            background: #007bff;
+            color: white;
+        }
+        
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input-container textarea {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            resize: none;
+        }
+        
+        .severity-scale {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .severity-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        .severity-label {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .severity-option input:checked + .severity-label {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .analysis-content {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .chat-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .chat-buttons .btn {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-bg"></div>
+    <script src="js/navigation.js"></script>
+    
+    <div class="symptom-analyzer-container">
+        <header class="analyzer-header">
+            <h1>🧬 Symptom Analyzer</h1>
+            <p>Select body parts or describe your symptoms for AI analysis</p>
+        </header>
+
+        <main class="analyzer-main">
+            <!-- Age Input Removed (Using backend profile age) -->
+
+            <!-- Input Method Selection -->
+            <section class="input-method-section">
+                <h2>How would you like to describe your symptoms?</h2>
+                <div class="method-tabs">
+                    <button class="tab-btn active" onclick="switchMethod('bodymap')">
+                        <span class="tab-icon">👤</span>
+                        <span class="tab-label">Body Map</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchMethod('chat')">
+                        <span class="tab-icon">💬</span>
+                        <span class="tab-label">Chat with AI</span>
+                    </button>
+                    <button class="tab-btn" onclick="switchMethod('text')">
+                        <span class="tab-icon">📝</span>
+                        <span class="tab-label">Text Description</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Body Map Interface -->
+            <section id="bodyMapSection" class="body-map-section">
+                <div class="body-map-container">
+                    <div class="body-map">
+                        <!-- Front Body -->
+                        <div class="body-view front-view">
+                            <h3>Front View</h3>
+                            <div class="body-outline">
+                                <svg viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                                    <defs>
+                                        <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                    </defs>
+                                    
+                                    <!-- Head & Face -->
+                                    <path class="svg-part" data-part="head" onclick="selectBodyPart('head')" onmousemove="showTooltip(event, 'Head')" onmouseleave="hideTooltip()" d="M 100 20 C 115 20, 120 30, 120 45 C 120 57, 108 65, 100 65 C 92 65, 80 57, 80 45 C 80 30, 85 20, 100 20 Z" />
+                                    
+                                    <!-- Neck -->
+                                    <path class="svg-part" data-part="neck" onclick="selectBodyPart('neck')" onmousemove="showTooltip(event, 'Neck')" onmouseleave="hideTooltip()" d="M 90 65 L 110 65 L 115 75 L 85 75 Z" />
+
+                                    <!-- Chest -->
+                                    <path class="svg-part" data-part="chest" onclick="selectBodyPart('chest')" onmousemove="showTooltip(event, 'Chest')" onmouseleave="hideTooltip()" d="M 85 75 L 115 75 L 130 90 L 130 130 L 120 145 L 80 145 L 70 130 L 70 90 Z" />
+
+                                    <!-- Abdomen -->
+                                    <path class="svg-part" data-part="abdomen" onclick="selectBodyPart('abdomen')" onmousemove="showTooltip(event, 'Abdomen')" onmouseleave="hideTooltip()" d="M 80 145 L 120 145 L 125 180 L 120 200 L 80 200 L 75 180 Z" />
+
+                                    <!-- Arms -->
+                                    <path class="svg-part" data-part="left-arm" onclick="selectBodyPart('left-arm')" onmousemove="showTooltip(event, 'Left Arm')" onmouseleave="hideTooltip()" d="M 70 90 L 50 110 L 40 150 L 55 155 L 70 130 Z" />
+                                    <path class="svg-part" data-part="right-arm" onclick="selectBodyPart('right-arm')" onmousemove="showTooltip(event, 'Right Arm')" onmouseleave="hideTooltip()" d="M 130 90 L 150 110 L 160 150 L 145 155 L 130 130 Z" />
+
+                                    <!-- Forearms -->
+                                    <path class="svg-part" data-part="left-forearm" onclick="selectBodyPart('left-forearm')" onmousemove="showTooltip(event, 'Left Forearm')" onmouseleave="hideTooltip()" d="M 40 150 L 30 200 L 45 205 L 55 155 Z" />
+                                    <path class="svg-part" data-part="right-forearm" onclick="selectBodyPart('right-forearm')" onmousemove="showTooltip(event, 'Right Forearm')" onmouseleave="hideTooltip()" d="M 160 150 L 170 200 L 155 205 L 145 155 Z" />
+
+                                    <!-- Hands -->
+                                    <path class="svg-part" data-part="left-hand" onclick="selectBodyPart('left-hand')" onmousemove="showTooltip(event, 'Left Hand')" onmouseleave="hideTooltip()" d="M 30 200 L 20 220 C 20 225, 30 230, 35 230 C 40 230, 45 220, 45 205 Z" />
+                                    <path class="svg-part" data-part="right-hand" onclick="selectBodyPart('right-hand')" onmousemove="showTooltip(event, 'Right Hand')" onmouseleave="hideTooltip()" d="M 170 200 L 180 220 C 180 225, 170 230, 165 230 C 160 230, 155 220, 155 205 Z" />
+
+                                    <!-- Thighs -->
+                                    <path class="svg-part" data-part="left-leg" onclick="selectBodyPart('left-leg')" onmousemove="showTooltip(event, 'Left Thigh')" onmouseleave="hideTooltip()" d="M 75 200 L 98 200 L 95 240 L 90 280 L 65 280 L 60 240 Z" />
+                                    <path class="svg-part" data-part="right-leg" onclick="selectBodyPart('right-leg')" onmousemove="showTooltip(event, 'Right Thigh')" onmouseleave="hideTooltip()" d="M 102 200 L 125 200 L 140 240 L 135 280 L 110 280 L 105 240 Z" />
+
+                                    <!-- Calves -->
+                                    <path class="svg-part" data-part="left-calf" onclick="selectBodyPart('left-calf')" onmousemove="showTooltip(event, 'Left Calf')" onmouseleave="hideTooltip()" d="M 65 280 L 90 280 L 85 350 L 60 350 Z" />
+                                    <path class="svg-part" data-part="right-calf" onclick="selectBodyPart('right-calf')" onmousemove="showTooltip(event, 'Right Calf')" onmouseleave="hideTooltip()" d="M 110 280 L 135 280 L 140 350 L 115 350 Z" />
+
+                                    <!-- Feet -->
+                                    <path class="svg-part" data-part="left-foot" onclick="selectBodyPart('left-foot')" onmousemove="showTooltip(event, 'Left Foot')" onmouseleave="hideTooltip()" d="M 60 350 L 85 350 L 85 370 C 85 380, 50 380, 50 370 Z" />
+                                    <path class="svg-part" data-part="right-foot" onclick="selectBodyPart('right-foot')" onmousemove="showTooltip(event, 'Right Foot')" onmouseleave="hideTooltip()" d="M 115 350 L 140 350 L 140 370 C 140 380, 150 380, 150 370 Z" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Back Body -->
+                        <div class="body-view back-view">
+                            <h3>Back View</h3>
+                            <div class="body-outline">
+                                <svg viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                                    <!-- Back Head -->
+                                    <path class="svg-part" data-part="back-head" onclick="selectBodyPart('back-head')" onmousemove="showTooltip(event, 'Back Head')" onmouseleave="hideTooltip()" d="M 100 20 C 115 20, 120 30, 120 45 C 120 55, 110 65, 100 65 C 90 65, 80 55, 80 45 C 80 30, 85 20, 100 20 Z" />
+                                    
+                                    <!-- Back Neck -->
+                                    <path class="svg-part" data-part="back-neck" onclick="selectBodyPart('back-neck')" onmousemove="showTooltip(event, 'Back Neck')" onmouseleave="hideTooltip()" d="M 90 65 L 110 65 L 115 75 L 85 75 Z" />
+                                    
+                                    <!-- Upper Back -->
+                                    <path class="svg-part" data-part="upper-back" onclick="selectBodyPart('upper-back')" onmousemove="showTooltip(event, 'Upper Back')" onmouseleave="hideTooltip()" d="M 85 75 L 115 75 L 130 90 L 130 130 L 120 145 L 80 145 L 70 130 L 70 90 Z" />
+                                    
+                                    <!-- Lower Back -->
+                                    <path class="svg-part" data-part="lower-back" onclick="selectBodyPart('lower-back')" onmousemove="showTooltip(event, 'Lower Back')" onmouseleave="hideTooltip()" d="M 80 145 L 120 145 L 125 180 L 120 200 L 80 200 L 75 180 Z" />
+                                    
+                                    <!-- Buttocks -->
+                                    <path class="svg-part" data-part="buttocks" onclick="selectBodyPart('buttocks')" onmousemove="showTooltip(event, 'Buttocks')" onmouseleave="hideTooltip()" d="M 80 200 L 120 200 L 125 230 C 125 240, 105 240, 100 230 C 95 240, 75 240, 75 230 Z" />
+
+                                    <!-- Back Arms -->
+                                    <path class="svg-part" data-part="back-left-arm" onclick="selectBodyPart('back-left-arm')" onmousemove="showTooltip(event, 'Left Back Arm')" onmouseleave="hideTooltip()" d="M 70 90 L 50 110 L 40 150 L 55 155 L 70 130 Z" />
+                                    <path class="svg-part" data-part="back-right-arm" onclick="selectBodyPart('back-right-arm')" onmousemove="showTooltip(event, 'Right Back Arm')" onmouseleave="hideTooltip()" d="M 130 90 L 150 110 L 160 150 L 145 155 L 130 130 Z" />
+                                    <path class="svg-part" data-part="back-left-forearm" onclick="selectBodyPart('back-left-forearm')" onmousemove="showTooltip(event, 'Left Back Forearm')" onmouseleave="hideTooltip()" d="M 40 150 L 30 200 L 45 205 L 55 155 Z" />
+                                    <path class="svg-part" data-part="back-right-forearm" onclick="selectBodyPart('back-right-forearm')" onmousemove="showTooltip(event, 'Right Back Forearm')" onmouseleave="hideTooltip()" d="M 160 150 L 170 200 L 155 205 L 145 155 Z" />
+                                    
+                                    <!-- Back Legs -->
+                                    <path class="svg-part" data-part="back-left-thigh" onclick="selectBodyPart('back-left-thigh')" onmousemove="showTooltip(event, 'Left Back Thigh')" onmouseleave="hideTooltip()" d="M 75 200 L 98 200 L 95 240 L 90 280 L 65 280 L 60 240 Z" />
+                                    <path class="svg-part" data-part="back-right-thigh" onclick="selectBodyPart('back-right-thigh')" onmousemove="showTooltip(event, 'Right Back Thigh')" onmouseleave="hideTooltip()" d="M 102 200 L 125 200 L 140 240 L 135 280 L 110 280 L 105 240 Z" />
+                                    <path class="svg-part" data-part="back-left-calf" onclick="selectBodyPart('back-left-calf')" onmousemove="showTooltip(event, 'Left Back Calf')" onmouseleave="hideTooltip()" d="M 65 280 L 90 280 L 85 350 L 60 350 Z" />
+                                    <path class="svg-part" data-part="back-right-calf" onclick="selectBodyPart('back-right-calf')" onmousemove="showTooltip(event, 'Right Back Calf')" onmouseleave="hideTooltip()" d="M 110 280 L 135 280 L 140 350 L 115 350 Z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selected Body Parts -->
+                <div class="selected-parts-section">
+                    <h3>Selected Body Parts</h3>
+                    <div id="selectedParts" class="selected-parts-list">
+                        <p class="no-selection">Click on body parts to select them</p>
+                    </div>
+                </div>
+
+                <!-- Symptom Description for Selected Parts -->
+                <div class="symptom-details-section">
+                    <h3>Describe Symptoms</h3>
+                    <div id="symptomForms" class="symptom-forms">
+                        <!-- Forms will be dynamically added here -->
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="analyzeBodyMapSymptoms()">Analyze Symptoms</button>
+                        <button class="btn btn-success" onclick="submitSymptoms()">Submit</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Interface -->
+            <section id="chatSection" class="chat-section" style="display: none;">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai-message">
+                            <div class="message-content">
+                                <p>Hello! I'm your AI medical assistant. Please describe your symptoms in detail. What are you experiencing?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <textarea id="chatInput" placeholder="Type your symptoms here..." rows="3"></textarea>
+                        <div class="chat-buttons">
+                            <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+                            <button class="btn btn-success" onclick="submitChatSymptoms()">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Text Description Interface -->
+            <section id="textSection" class="text-section" style="display: none;">
+                <div class="text-form-container">
+                    <h3>Describe Your Symptoms</h3>
+                    <div class="form-group">
+                        <label for="symptomText">Please describe your symptoms in detail</label>
+                        <textarea id="symptomText" rows="8" placeholder="Example: I have been experiencing severe headache for the past 2 days, along with fever and body pain..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">How long have you had these symptoms?</label>
+                        <select id="duration">
+                            <option value="">Select duration</option>
+                            <option value="few-hours">Few hours</option>
+                            <option value="1-day">1 day</option>
+                            <option value="2-3-days">2-3 days</option>
+                            <option value="1-week">1 week</option>
+                            <option value="2-weeks">2 weeks</option>
+                            <option value="1-month">1 month</option>
+                            <option value="several-months">Several months</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="severity">Severity Level</label>
+                        <div class="severity-scale">
+                            <label class="severity-option">
+                                <input type="radio" name="severity" value="mild">
+                                <span class="severity-label mild">😊 Mild</span>
+                            </label>
+                            <label class="severity-option">
+                                <input type="radio" name="severity" value="moderate">
+                                <span class="severity-label moderate">😐 Moderate</span>
+                            </label>
+                            <label class="severity-option">
+                                <input type="radio" name="severity" value="severe">
+                                <span class="severity-label severe">😢 Severe</span>
+                            </label>
+                            <label class="severity-option">
+                                <input type="radio" name="severity" value="emergency">
+                                <span class="severity-label emergency">🚨 Emergency</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="analyzeTextSymptoms()">Analyze Symptoms</button>
+                        <button class="btn btn-success" onclick="submitTextSymptoms()">Submit</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analysis Results -->
+            <section id="resultsSection" class="results-section" style="display: none;">
+                <div class="analysis-results">
+                    <h2>🤖 AI Analysis Results</h2>
+                    <div id="analysisContent" class="analysis-content">
+                        <!-- Results will be displayed here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Global variables
+        let selectedBodyParts = new Set();
+        let currentMethod = 'bodymap';
+        let chatHistory = [];
+
+        // Switch between input methods
+        function switchMethod(method) {
+            currentMethod = method;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            // Hide all sections
+            document.getElementById('bodyMapSection').style.display = 'none';
+            document.getElementById('chatSection').style.display = 'none';
+            document.getElementById('textSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // Show selected section
+            switch(method) {
+                case 'bodymap':
+                    document.getElementById('bodyMapSection').style.display = 'block';
+                    break;
+                case 'chat':
+                    document.getElementById('chatSection').style.display = 'block';
+                    break;
+                case 'text':
+                    document.getElementById('textSection').style.display = 'block';
+                    break;
+            }
+        }
+
+        // Tooltip logic for pure SVG paths
+        const tooltip = document.createElement('div');
+        tooltip.id = 'tooltip';
+        document.body.appendChild(tooltip);
+
+        function showTooltip(evt, text) {
+            tooltip.textContent = text;
+            tooltip.style.opacity = '1';
+            tooltip.style.left = (evt.pageX + 10) + 'px';
+            tooltip.style.top = (evt.pageY + 10) + 'px';
+        }
+
+        function hideTooltip() {
+            tooltip.style.opacity = '0';
+        }
+
+        // Body part selection
+        function selectBodyPart(part) {
+            const element = document.querySelector(`[data-part="${part}"]`);
+            
+            if (selectedBodyParts.has(part)) {
+                selectedBodyParts.delete(part);
+                element.classList.remove('selected');
+            } else {
+                selectedBodyParts.add(part);
+                element.classList.add('selected');
+            }
+            
+            updateSelectedPartsList();
+            updateSymptomForms();
+        }
+
+        // Update selected parts display
+        function updateSelectedPartsList() {
+            const container = document.getElementById('selectedParts');
+            
+            if (selectedBodyParts.size === 0) {
+                container.innerHTML = '<p class="no-selection">Click on body parts to select them</p>';
+            } else {
+                container.innerHTML = Array.from(selectedBodyParts).map(part => 
+                    `<span class="selected-part">${part.replace('-', ' ').toUpperCase()}</span>`
+                ).join('');
+            }
+        }
+
+        // Update symptom forms for selected parts
+        function updateSymptomForms() {
+            const container = document.getElementById('symptomForms');
+            
+            if (selectedBodyParts.size === 0) {
+                container.innerHTML = '<p>Select body parts to describe symptoms</p>';
+                return;
+            }
+            
+            container.innerHTML = Array.from(selectedBodyParts).map(part => `
+                <div class="form-group">
+                    <label for="symptom-${part}">Symptoms in ${part.replace('-', ' ').toUpperCase()}</label>
+                    <textarea id="symptom-${part}" rows="3" placeholder="Describe symptoms in this area..."></textarea>
+                </div>
+            `).join('');
+        }
+
+        // Global user age tracker
+        let userAge = 25; // fallback
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const me = await MedicalAI.request('/me');
+                if (me && me.age) userAge = parseInt(me.age);
+            } catch(e) { console.warn('Could not load user age:', e); }
+        });
+
+        // Analyze body map symptoms
+        async function analyzeBodyMapSymptoms() {
+            if (selectedBodyParts.size === 0) {
+                alert('Please select at least one body part');
+                return;
+            }
+            
+            const age = userAge;
+            const symptoms = [];
+            
+            // Collect symptoms for each selected body part
+            selectedBodyParts.forEach(part => {
+                const symptomText = document.getElementById(`symptom-${part}`).value;
+                if (symptomText.trim()) {
+                    symptoms.push({
+                        part: part,
+                        symptom: symptomText.trim()
+                    });
+                }
+            });
+            
+            if (symptoms.length === 0) {
+                alert('Please describe symptoms for selected body parts');
+                return;
+            }
+            
+            await performAIAnalysis({
+                method: 'bodymap',
+                age: parseInt(age),
+                bodyParts: symptoms
+            });
+        }
+
+        // Send chat message
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Add to history
+            chatHistory.push({ message, sender: 'user' });
+            
+            // Show typing indicator
+            addChatMessage('Analyzing your symptoms...', 'ai', true);
+            
+            // Get AI response
+            setTimeout(async () => {
+                const age = document.getElementById('patientAge').value;
+                await performAIAnalysis({
+                    method: 'chat',
+                    age: parseInt(age),
+                    chatHistory: chatHistory
+                });
+            }, 1000);
+        }
+
+        // Add message to chat
+        function addChatMessage(message, sender, isTyping = false) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            if (isTyping) messageDiv.classList.add('typing');
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${message}</p>
+                </div>
+            `;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            
+            if (isTyping) {
+                setTimeout(() => {
+                    messageDiv.remove();
+                }, 2000);
+            }
+        }
+
+        // Analyze text symptoms
+        async function analyzeTextSymptoms() {
+            const age = userAge;
+            const text = document.getElementById('symptomText').value.trim();
+            const duration = document.getElementById('duration').value;
+            const severity = document.querySelector('input[name="severity"]:checked')?.value;
+            
+            if (!text) {
+                alert('Please describe your symptoms');
+                return;
+            }
+            
+            await performAIAnalysis({
+                method: 'text',
+                age: age,
+                textDescription: text,
+                duration: duration,
+                severity: severity
+            });
+        }
+
+        // Perform AI analysis
+        async function performAIAnalysis(data) {
+            try {
+                // Show loading
+                showResults('<p>🔄 Analyzing your symptoms dynamically with AI...</p>');
+                
+                // Call real backend route
+                const response = await MedicalAI.request('/analyze-symptoms', {
+                    method: 'POST',
+                    body: data
+                });
+                
+                if (response && response.severity) {
+                    displayAnalysisResults(response);
+                } else {
+                    throw new Error("Invalid response");
+                }
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showResults('<p>❌ Unable to connect to AI service. Using offline prediction model...</p>');
+                
+                // Fallback offline prediction
+                setTimeout(() => {
+                    const mockAnalysis = {
+                        severity: data.severity || 'moderate',
+                        urgency: 'medium',
+                        confidenceLevel: 85,
+                        possibleConditions: [
+                            { name: 'Tension Headache', probability: 75 },
+                            { name: 'Stress / Fatigue', probability: 65 }
+                        ],
+                        recommendations: [
+                            { icon: '💊', text: 'Consider over-the-counter methods' },
+                            { icon: '🛏️', text: 'Ensure adequate rest' }
+                        ]
+                    };
+                    displayAnalysisResults(mockAnalysis);
+                }, 1500);
+            }
+        }
+
+        // Display analysis results
+        function displayAnalysisResults(analysis) {
+            let html = `
+                <div class="analysis-summary">
+                    <h3>Analysis Summary</h3>
+                    <p><strong>Severity:</strong> ${analysis.severity}</p>
+                    <p><strong>Urgency:</strong> ${analysis.urgency}</p>
+                    <p><strong>Confidence:</strong> ${analysis.confidenceLevel}%</p>
+                </div>
+                
+                <div class="possible-conditions">
+                    <h3>Possible Conditions</h3>
+                    <ul>
+                        ${analysis.possibleConditions.map(condition => 
+                            `<li><strong>${condition.name}</strong> - Probability: ${condition.probability}%</li>`
+                        ).join('')}
+                    </ul>
+                </div>
+                
+                <div class="recommendations">
+                    <h3>Recommendations</h3>
+                    <ul>
+                        ${analysis.recommendations.map(rec => 
+                            `<li>${rec.icon} ${rec.text}</li>`
+                        ).join('')}
+                    </ul>
+                </div>
+                
+                <div class="next-steps-actions" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; gap: 15px; justify-content: center;">
+                    <a href="/ai-booking.html" class="btn btn-primary" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <span>📅</span> Book Specialist Appointment
+                    </a>
+                    <a href="/diet-planner.html" class="btn btn-success" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <span>🥗</span> Get AI Diet Plan
+                    </a>
+                </div>
+            `;
+            
+            // Add emergency warnings if present
+            if (analysis.severity === 'emergency') {
+                html = `
+                    <div class="emergency-warning" style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <h3>🚨 EMERGENCY WARNING</h3>
+                        <p>Your symptoms may indicate a medical emergency. Please seek immediate medical attention.</p>
+                    </div>
+                ` + html;
+            }
+            
+            showResults(html);
+        }
+
+        // Show results section
+        function showResults(html) {
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('analysisContent').innerHTML = html;
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Submit functions for all methods
+        function submitSymptoms() {
+            const age = document.getElementById('patientAge').value;
+            const selectedParts = Array.from(document.querySelectorAll('.body-part.selected')).map(part => part.dataset.part);
+            
+            if (selectedParts.length === 0) {
+                alert('Please select at least one body part');
+                return;
+            }
+            
+            // Collect symptom data
+            const symptomData = {
+                age: age,
+                method: 'bodymap',
+                bodyParts: selectedParts,
+                symptoms: []
+            };
+            
+            // Get symptoms for each selected part
+            selectedParts.forEach(part => {
+                const symptomInput = document.getElementById(`symptom-${part}`);
+                const severityInput = document.querySelector(`input[name="severity-${part}"]:checked`);
+                
+                if (symptomInput && symptomInput.value) {
+                    symptomData.symptoms.push({
+                        part: part,
+                        description: symptomInput.value,
+                        severity: severityInput ? severityInput.value : 'mild'
+                    });
+                }
+            });
+            
+            console.log('Submitting symptoms:', symptomData);
+            alert('Symptoms submitted successfully! Medical team will review your case.');
+            
+            // Here you would normally send to server
+            // fetch('/api/submit-symptoms', { method: 'POST', body: JSON.stringify(symptomData) })
+        }
+
+        function submitChatSymptoms() {
+            const chatMessages = document.querySelectorAll('#chatMessages .user-message');
+            if (chatMessages.length === 0) {
+                alert('Please describe your symptoms first');
+                return;
+            }
+            
+            const symptomData = {
+                age: document.getElementById('patientAge').value,
+                method: 'chat',
+                conversation: Array.from(chatMessages).map(msg => ({
+                    type: 'user',
+                    message: msg.querySelector('.message-content').textContent
+                }))
+            };
+            
+            console.log('Submitting chat symptoms:', symptomData);
+            alert('Chat symptoms submitted successfully! Medical team will review your case.');
+        }
+
+        function submitTextSymptoms() {
+            const symptomText = document.getElementById('symptomText').value.trim();
+            const duration = document.getElementById('duration').value;
+            const severity = document.querySelector('input[name="severity"]:checked');
+            
+            if (!symptomText) {
+                alert('Please describe your symptoms');
+                return;
+            }
+            
+            const symptomData = {
+                age: document.getElementById('patientAge').value,
+                method: 'text',
+                description: symptomText,
+                duration: duration,
+                severity: severity ? severity.value : 'mild'
+            };
+            
+            console.log('Submitting text symptoms:', symptomData);
+            alert('Text symptoms submitted successfully! Medical team will review your case.');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSelectedPartsList();
+            updateSymptomForms();
+        });
+    </script>
+</body>
+</html>

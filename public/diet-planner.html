@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Diet & Nutrition Planner — Medical AI</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(46, 204, 113, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(52, 152, 219, 0.1), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(241, 196, 15, 0.05), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+
+        .planner-container {
+            max-width: 1100px;
+            margin: 100px auto 40px;
+            padding: 0 20px;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            color: #2ecc71;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .header-section p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .config-panel {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .config-panel .form-group {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(15, 21, 36, 0.8);
+            color: white;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2ecc71;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.2);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border: none;
+            padding: 15px 40px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 29px; /* Align with inputs */
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .results-grid {
+            display: none;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .dos-donts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .dos-donts-row {
+                grid-template-columns: 1fr;
+            }
+            .generate-btn {
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+
+        .food-card {
+            background: rgba(20, 25, 41, 0.65);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .food-card.positive {
+            border-top: 4px solid #2ecc71;
+        }
+
+        .food-card.negative {
+            border-top: 4px solid #e74c3c;
+        }
+
+        .food-card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+        }
+
+        .positive h3 { color: #2ecc71; }
+        .negative h3 { color: #e74c3c; }
+
+        .food-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .food-list li {
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .food-list li::before {
+            content: '✓';
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .negative .food-list li::before {
+            content: '✕';
+            color: #e74c3c;
+        }
+
+        .timetable-section {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+        }
+
+        .timetable-section h3 {
+            color: #3498db;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meal-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .meal-timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(52, 152, 219, 0.2);
+        }
+
+        .meal-item {
+            position: relative;
+            margin-bottom: 30px;
+            background: rgba(15, 21, 36, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.2s;
+        }
+
+        .meal-item:hover {
+            transform: translateX(5px);
+            border-color: rgba(52, 152, 219, 0.3);
+        }
+
+        .meal-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 25px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3498db;
+            border: 3px solid #0a0e1a;
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .meal-name {
+            color: #f8fafc;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .meal-time {
+            color: #3498db;
+            font-weight: bold;
+            background: rgba(52, 152, 219, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .meal-suggestion {
+            color: #e2e8f0;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .meal-reason {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .hydration-card {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(41, 128, 185, 0.2) 100%);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 60px 0;
+            color: #2ecc71;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(46, 204, 113, 0.2);
+            border-top-color: #2ecc71;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+  </head>
+  <body>
+    <div class="premium-bg"></div>
+    <script src="js/navigation.js"></script>
+
+    <div class="planner-container">
+        <div class="header-section">
+            <h1>🥗 AI Diet & Menu Planner</h1>
+            <p>Generate a customized, medically-aligned food timetable to help manage your condition and promote rapid recovery.</p>
+        </div>
+
+        <div class="config-panel">
+            <div class="form-group">
+                <label>Disease or Medical Condition</label>
+                <input type="text" id="diseaseInput" placeholder="e.g. Diabetes, Hypertension, PCOS...">
+            </div>
+            
+            <div class="form-group">
+                <label>Dietary Preferences</label>
+                <select id="dietPreference">
+                    <option value="Any">No specific preference (Any)</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Vegan">Vegan</option>
+                    <option value="Gluten-Free">Gluten-Free</option>
+                    <option value="Keto">Keto / Low-Carb</option>
+                </select>
+            </div>
+
+            <button class="generate-btn" onclick="generateDietPlan()">Generate Menu</button>
+        </div>
+
+        <div class="loading-state" id="loadingState">
+            <div class="spinner"></div>
+            <h3>Consulting AI Nutritionist...</h3>
+            <p>Formulating a safe, optimized daily timetable for your condition.</p>
+        </div>
+
+        <div class="results-grid" id="resultsGrid">
+            
+            <div class="dos-donts-row">
+                <div class="food-card positive">
+                    <h3><span>🥦</span> Foods to Eat</h3>
+                    <ul class="food-list" id="listEat"></ul>
+                </div>
+                
+                <div class="food-card negative">
+                    <h3><span>🚫</span> Foods to Avoid</h3>
+                    <ul class="food-list" id="listAvoid"></ul>
+                </div>
+            </div>
+
+            <div class="timetable-section">
+                <h3><span>⏱️</span> Prescribed Daily Routine</h3>
+                <div class="meal-timeline" id="mealTimeline">
+                    <!-- Injected JSON sequence here -->
+                </div>
+
+                <div class="hydration-card">
+                    <span style="font-size: 2rem;">💧</span>
+                    <div>
+                        <strong style="color: #fff; display: block; margin-bottom: 5px;">Hydration Advice</strong>
+                        <span id="hydrationAdvice"></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!MedicalAI.token()) {
+            window.location.href = '/login.html';
+        }
+
+        async function generateDietPlan() {
+            const diseaseName = document.getElementById('diseaseInput').value.trim();
+            const preference = document.getElementById('dietPreference').value;
+
+            if (!diseaseName) {
+                alert('Please enter a medical condition first.');
+                return;
+            }
+
+            document.getElementById('resultsGrid').style.display = 'none';
+            document.getElementById('loadingState').style.display = 'block';
+
+            try {
+                const response = await MedicalAI.request('/diet-plan', {
+                    method: 'POST',
+                    body: { diseaseName, preference }
+                });
+
+                document.getElementById('loadingState').style.display = 'none';
+
+                if (response.error) {
+                    alert('Error: ' + response.error);
+                    return;
+                }
+
+                renderPlan(response);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingState').style.display = 'none';
+                alert('Connection API failed: ' + (err.message || 'Please try again later.'));
+            }
+        }
+
+        function renderPlan(data) {
+            const populateList = (id, items) => {
+                const el = document.getElementById(id);
+                el.innerHTML = '';
+                if (!items || !items.length) {
+                    el.innerHTML = '<li>No specific items listed</li>';
+                    return;
+                }
+                items.forEach(i => {
+                    const li = document.createElement('li');
+                    li.textContent = i;
+                    el.appendChild(li);
+                });
+            };
+
+            populateList('listEat', data.foodsToEat);
+            populateList('listAvoid', data.foodsToAvoid);
+
+            // Render Schedule
+            const timeline = document.getElementById('mealTimeline');
+            timeline.innerHTML = '';
+            
+            if (data.dailySchedule && Array.isArray(data.dailySchedule)) {
+                data.dailySchedule.forEach((meal, idx) => {
+                    const delay = (idx * 0.15) + 's';
+                    timeline.innerHTML += `
+                        <div class="meal-item" style="animation: fadeInUp 0.5s ease-out ${delay} both;">
+                            <div class="meal-header">
+                                <span class="meal-name">${meal.meal}</span>
+                                <span class="meal-time">${meal.time}</span>
+                            </div>
+                            <div class="meal-suggestion">${meal.suggestion}</div>
+                            <div class="meal-reason">Why: ${meal.reasoning}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                timeline.innerHTML = '<p>No specific schedule provided.</p>';
+            }
+
+            document.getElementById('hydrationAdvice').textContent = data.hydration || 'Stay fully hydrated throughout the day depending on your doctor’s threshold.';
+
+            document.getElementById('resultsGrid').style.display = 'flex';
+        }
+    </script>
+  </body>
+</html>

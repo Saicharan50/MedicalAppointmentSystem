@@ -1,0 +1,24 @@
+<!-- Placeholder for medical background -->
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="heroGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#075985;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#0d7377;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3498db;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#heroGradient)"/>
+  <g opacity="0.05">
+    <path d="M100 200 Q200 150 300 200 T400 300 Q500 250 600 300 T700 400 Q800 350 900 300 T1000 200" 
+          fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+    <path d="M200 500 Q300 450 400 500 T500 600 Q600 550 700 600 T800 700 Q900 650 1000 700" 
+          fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+    <circle cx="300" cy="400" r="30" fill="rgba(61, 214, 195, 0.3)"/>
+    <circle cx="500" cy="600" r="40" fill="rgba(46, 125, 50, 0.2)"/>
+    <circle cx="700" cy="500" r="35" fill="rgba(231, 76, 60, 0.25)"/>
+    <circle cx="900" cy="700" r="45" fill="rgba(241, 196, 15, 0.3)"/>
+    <circle cx="1100" cy="400" r="50" fill="rgba(142, 36, 170, 0.2)"/>
+    <circle cx="1300" cy="800" r="60" fill="rgba(63, 81, 181, 0.25)"/>
+    <circle cx="1500" cy="600" r="40" fill="rgba(220, 38, 38, 0.3)"/>
+  </g>
+</svg>

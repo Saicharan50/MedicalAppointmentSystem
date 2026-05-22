@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book — Medical AI System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <script src="js/navigation.js"></script>
+    
+    <div class="container">
+      <h1>Book appointment</h1>
+      <div id="err" class="alert alert-danger" style="display: none"></div>
+      <div id="ok" class="alert alert-info" style="display: none"></div>
+      <div class="card" id="docinfo"></div>
+      <form class="card" id="form" style="max-width: 480px">
+        <input type="hidden" name="doctor_id" id="doctor_id" />
+        <label>Date &amp; time</label>
+        <input type="datetime-local" name="slot_at" id="slot_at" required />
+        <label>Notes</label>
+        <textarea name="notes" placeholder="Optional symptoms or questions"></textarea>
+        <p class="legend">
+          Regions from the <a href="/body-map.html">body map</a> attach automatically when set.
+        </p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirm</button>
+          <a class="btn btn-ghost" href="/doctors.html">Back</a>
+        </div>
+      </form>
+    </main>
+    <script src="/js/api.js"></script>
+    <script>
+      const REG = MedicalAI.bodyRegionsKey;
+      const REG_OLD = MedicalAI.bodyRegionsLegacy;
+
+      if (!MedicalAI.token()) MedicalAI.to('/login.html', true);
+
+      const params = new URLSearchParams(location.search);
+      const doctorId = params.get('doctor');
+
+      function minLocal() {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
+      }
+
+      (async () => {
+        const err = document.getElementById('err');
+        if (!doctorId) {
+          err.textContent = 'Missing doctor. Choose one from the list.';
+          err.style.display = 'block';
+          document.getElementById('form').style.display = 'none';
+          return;
+        }
+        document.getElementById('doctor_id').value = doctorId;
+        document.getElementById('slot_at').min = minLocal();
+        try {
+          const rows = await MedicalAI.request('/doctors');
+          const d = rows.find((x) => String(x.id) === String(doctorId));
+          if (!d) throw new Error('Doctor not found');
+          document.getElementById('docinfo').innerHTML =
+            '<div class="spec">' +
+            escapeHtml(d.specialty) +
+            '</div><strong>' +
+            escapeHtml(d.name) +
+            '</strong><div class="legend">' +
+            escapeHtml(d.hospital) +
+            '</div>';
+        } catch (e) {
+          err.textContent = e.message;
+          err.style.display = 'block';
+        }
+      })();
+
+      function escapeHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      document.getElementById('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('err');
+        const ok = document.getElementById('ok');
+        err.style.display = 'none';
+        ok.style.display = 'none';
+        const fd = new FormData(e.target);
+        let regions = null;
+        try {
+          const raw = localStorage.getItem(REG) || localStorage.getItem(REG_OLD);
+          if (raw) regions = JSON.parse(raw);
+        } catch {
+          regions = null;
+        }
+        const body = {
+          doctor_id: Number(fd.get('doctor_id')),
+          slot_at: fd.get('slot_at'),
+          notes: fd.get('notes') || null,
+          symptom_regions: regions,
+        };
+        try {
+          await MedicalAI.request('/appointments', { method: 'POST', body });
+          ok.textContent = 'Booked. Redirecting…';
+          ok.style.display = 'block';
+          localStorage.removeItem(REG);
+          localStorage.removeItem(REG_OLD);
+          setTimeout(() => MedicalAI.to('/dashboard.html'), 1200);
+        } catch (x) {
+          err.textContent = x.message || 'Booking failed';
+          err.style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+</html>

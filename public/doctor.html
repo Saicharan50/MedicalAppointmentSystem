@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Portal - Medical AI System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 102, 255, 0.1), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(255, 0, 102, 0.1), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.05), transparent 50%);
+            filter: blur(60px);
+        }
+
+        .doctor-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 20px 20px; /* Added 100px top padding for fixed nav */
+        }
+
+        .doctor-profile-premium {
+            background: rgba(20, 25, 41, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 40px; /* Increased spacing */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        /* Fixed alignment for stats to be vertically centered with the name */
+        .doctor-stats {
+            margin-left: auto;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            border-radius: 18px;
+            text-align: center;
+            min-width: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .doctor-avatar-premium {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--secondary-color);
+            padding: 3px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .emergency-monitor {
+            background: rgba(255, 71, 87, 0.05);
+            border: 1px dashed rgba(255, 71, 87, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            display: none; /* Shown only when active emergencies exist */
+        }
+
+        .emergency-monitor.active {
+            display: block;
+            animation: border-pulse 2s infinite;
+        }
+
+        @keyframes border-pulse {
+            0% { border-color: rgba(255, 71, 87, 0.3); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.1); }
+            50% { border-color: rgba(255, 71, 87, 1); box-shadow: 0 0 20px rgba(255, 71, 87, 0.2); }
+            100% { border-color: rgba(255, 71, 87, 0.3); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.1); }
+        }
+
+        .emergency-alert-card {
+            background: #1a1f2e;
+            border-left: 5px solid #ff4757;
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 12px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        .premium-form {
+            background: rgba(20, 25, 41, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .medicine-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .alarm-pulse {
+            display: inline-block;
+            animation: pulse-red 1s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 71, 87, 0)); }
+            50% { transform: scale(1.3); filter: drop-shadow(0 0 10px rgba(255, 71, 87, 0.8)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 71, 87, 0)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-bg"></div>
+    <script src="js/api.js"></script>
+    <script src="js/navigation.js"></script>
+    
+    <div class="doctor-container">
+        <!-- Header Section -->
+        <section class="doctor-profile-premium">
+            <div class="doctor-avatar-container" style="position: relative;">
+                <img src="/doctor_avatar_1775835498512.png" alt="Doctor" class="doctor-avatar-premium" style="object-fit: cover; background: #2c3e50;">
+                <div style="position: absolute; bottom: 5px; right: 5px; width: 15px; height: 15px; background: #2ecc71; border-radius: 50%; border: 2px solid #141929;"></div>
+            </div>
+            <div class="doctor-meta">
+                <h2 id="doctor-name" style="margin: 0; font-size: 1.8rem; letter-spacing: -0.5px;">Dr. Ananya Sharma</h2>
+                <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                    <span id="doctor-role" style="background: rgba(0, 212, 255, 0.1); color: var(--secondary-color); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;">General Medicine</span>
+                    <span style="color: #94a3b8; font-size: 0.85rem;">•</span>
+                    <span id="doctor-hosp" style="color: #94a3b8; font-size: 0.85rem;">City General Hospital</span>
+                </div>
+            </div>
+            <div class="doctor-stats">
+                <div class="stat-pill" style="border-color: rgba(255, 71, 87, 0.2);">
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1;" id="stat-emergencies">0</div>
+                    <div style="font-size: 0.7rem; color: #ff4757; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;">SOS Active</div>
+                </div>
+                <div class="stat-pill">
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1;" id="stat-appointments">0</div>
+                    <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;">Today</div>
+                </div>
+                <div class="stat-pill">
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1;" id="stat-patients">0</div>
+                    <div style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;">Patients</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOS Monitoring System -->
+        <section id="emergency-monitor" class="emergency-monitor">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: #ff4757;">
+                <span style="font-size: 1.5rem; animation: pulse 1s infinite;">🚨</span>
+                <h3 style="margin: 0;">REAL-TIME EMERGENCY MONITOR</h3>
+            </div>
+            <div id="emergency-list">
+                <!-- Emergency alerts will appear here -->
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs" style="margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex;">
+            <button class="tab-btn active" onclick="switchTab('appointments')">Appointments</button>
+            <button class="tab-btn" onclick="switchTab('prescribe')">Prescribe</button>
+            <button class="tab-btn" onclick="switchTab('certify')">Certify Condition</button>
+            <button class="tab-btn" onclick="switchTab('patients')">My Patients</button>
+            <button class="tab-btn" onclick="switchTab('tracking')">Tracking</button>
+        </div>
+
+        <!-- Appointments Tab -->
+        <div id="appointments-tab" class="tab-content active">
+            <div id="appointments-list" class="appointments-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                <!-- Appointments here -->
+                <div class="loading-state">Loading appointments...</div>
+            </div>
+        </div>
+
+        <!-- Prescribe Tab -->
+        <div id="prescribe-tab" class="tab-content" style="display: none;">
+            <div class="premium-form">
+                <h3>Issue Artificial Intelligence Guided Prescription</h3>
+                <form id="prescription-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Appointment (Optional)</label>
+                            <select id="prescription-appointment"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Patient ID (If no appointment)</label>
+                            <input type="number" id="prescription-patient-id" placeholder="e.g. 5">
+                        </div>
+                        <div class="form-group">
+                            <label>Condition Severity</label>
+                            <select id="condition-severity" required>
+                                <option value="mild">Mild</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="severe">Severe</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Diagnosis & Summary</label>
+                        <textarea id="diagnosis" rows="3" required placeholder="Enter clinical diagnosis..."></textarea>
+                    </div>
+                    
+                    <div id="medicines-list">
+                        <!-- Medicine items added here -->
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addMedicine()" style="margin-bottom: 20px;">+ Add Medication</button>
+
+                    <div class="form-group">
+                        <label>Detailed Instructions</label>
+                        <textarea id="instructions" rows="4" required placeholder="Comprehensive patient diet and recovery instructions..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                        <label class="check-container" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="critical-medication"> Critical Level
+                        </label>
+                        <label class="check-container" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="senior-monitoring"> Senior Monitoring
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">Finalize & Ship to Pharmacy</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Certify Tab -->
+        <div id="certify-tab" class="tab-content" style="display: none;">
+            <div class="premium-form">
+                <h3>Official Condition Certification</h3>
+                <form id="certify-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Patient</label>
+                            <select id="certify-patient-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Diagnosis Date</label>
+                            <input type="date" id="diagnosis-date" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Condition Name</label>
+                            <input type="text" id="condition-name" required placeholder="e.g. Type 2 Diabetes">
+                        </div>
+                        <div class="form-group">
+                            <label>Severity</label>
+                            <select id="severity">
+                                <option value="mild">Mild</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="severe">Severe</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor's Notes</label>
+                        <textarea id="notes" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Certify & Notify Patient</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Patients Tab -->
+        <div id="patients-tab" class="tab-content" style="display: none;">
+            <div id="patients-list" class="appointments-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                <!-- Patients list cards -->
+            </div>
+        </div>
+
+        <!-- Tracking Tab -->
+        <div id="tracking-tab" class="tab-content" style="display: none;">
+            <div class="form-group">
+                <label>Select Patient to Monitor</label>
+                <select id="tracking-patient-select" onchange="loadPatientTracking()"></select>
+            </div>
+            <div id="tracking-data" class="premium-form" style="margin-top: 20px;">
+                <p>Select a patient above to view their real-time vitals tracking.</p>
+            </div>
+        </div>
+    <!-- Patient Info Modal -->
+    <div id="patient-info-modal" class="premium-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 id="modal-patient-name" style="margin: 0;">Patient Profile</h2>
+            <button onclick="document.getElementById('patient-info-modal').style.display='none'" class="btn btn-sm btn-ghost">Close</button>
+        </div>
+        <div id="patient-info-content" class="appointments-grid" style="display: block;">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    <div id="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 999;" onclick="document.getElementById('patient-info-modal').style.display='none'; this.style.display='none'"></div>
+
+    <script src="js/doctor.js"></script>
+</body>
+</html>

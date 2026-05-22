@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical AI System - Next-Gen Healthcare</title>
+    <!-- Use Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        :root {
+            --primary-glow: rgba(0, 212, 255, 0.5);
+            --secondary-glow: rgba(0, 102, 255, 0.4);
+            --glass-bg: rgba(20, 25, 41, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font);
+            background: #0a0e1a;
+            color: #f0f4f8;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Abstract Premium Background */
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            animation: fadeInUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            font-size: 1.35rem;
+            color: #94a3b8;
+            margin-bottom: 3rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .hero-actions a {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            color: white;
+            box-shadow: 0 0 25px rgba(0, 102, 255, 0.5);
+            border: none;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 40px rgba(0, 102, 255, 0.8);
+            transform: translateY(-3px);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Glassmorphism Feature Cards */
+        .features {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .features-header h2 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .icon-wrap {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 102, 255, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin: 0 0 1rem;
+            color: #fff;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin: 0 0 1.5rem;
+            flex-grow: 1;
+        }
+
+        .feature-link {
+            color: #00d4ff;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .feature-link::after {
+            content: '→';
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover .feature-link::after {
+            transform: translateX(5px);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .hero p { font-size: 1.1rem; }
+            .hero-actions { flex-direction: column; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem;
+            border-top: 1px solid var(--glass-border);
+            color: #94a3b8;
+            background: rgba(10, 14, 26, 0.8);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-bg"></div>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">v2.0 Next-Gen Medical Platform</div>
+            <h1>Healthcare meets<br>Artificial Intelligence</h1>
+            <p>Experience the future of medical diagnostics. Our AI-driven platform offers intelligent symptom analysis, 3D body mapping, and instant doctor appointments.</p>
+            <div class="hero-actions">
+                <a href="/login.html" class="btn-glow">Get Started</a>
+                <a href="/dashboard.html" class="btn-glass">Go to Dashboard</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="features-header">
+            <h2>Comprehensive Capabilities</h2>
+        </div>
+        
+        <div class="features-grid">
+            <a href="/symptom-analyzer.html" class="feature-card">
+                <div class="icon-wrap">🤖</div>
+                <h3>AI Symptom Analyzer</h3>
+                <p>Advanced neural networks analyze your symptoms and provide immediate preliminary diagnostics with high accuracy.</p>
+                <div class="feature-link">Try Analyzer</div>
+            </a>
+
+            <a href="/symptom-analyzer.html" class="feature-card">
+                <div class="icon-wrap">🧍</div>
+                <h3>Interactive Body Map</h3>
+                <p>Pinpoint your pain precisely using our interactive 3D body interface. Let the AI visualize your distress map.</p>
+                <div class="feature-link">Open Map</div>
+            </a>
+
+            <a href="/ai-booking.html" class="feature-card">
+                <div class="icon-wrap">📅</div>
+                <h3>Smart Scheduling</h3>
+                <p>AI automatically ranks the urgency of your condition and suggests the top medical professionals near you.</p>
+                <div class="feature-link">Book Now</div>
+            </a>
+
+            <a href="/dashboard.html" class="feature-card">
+                <div class="icon-wrap" style="background: rgba(255, 71, 87, 0.2); border-color: rgba(255, 71, 87, 0.4);">🚨</div>
+                <h3>SOS Emergency</h3>
+                <p>One-tap emergency broadcast that instantly alerts your registered guardians and local emergency units via SMS.</p>
+                <div class="feature-link">Emergency Setup</div>
+            </a>
+
+            <a href="/dashboard.html" class="feature-card">
+                <div class="icon-wrap">📊</div>
+                <h3>Vitals Tracking</h3>
+                <p>Log your daily metrics. Beautiful dashboards visualize your recovery progress over time to keep you motivated.</p>
+                <div class="feature-link">View Tracking</div>
+            </a>
+
+            <a href="/disease-assistance.html" class="feature-card">
+                <div class="icon-wrap">💊</div>
+                <h3>Treatment Guidance</h3>
+                <p>Customized treatment plans, medication schedules, and dietary restrictions crafted exclusively for your recovery.</p>
+                <div class="feature-link">Get Guidance</div>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Medical AI System. Advanced Healthcare Intelligence.</p>
+    </footer>
+
+    <script>
+        // Smooth reveal animation for feature cards
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                    }, index * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.style.opacity = '0'; // Initial state before animation
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

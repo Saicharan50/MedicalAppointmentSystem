@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Medical AI System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font: 'Inter', sans-serif;
+        }
+        
+        body {
+            font-family: var(--font);
+            margin: 0;
+            padding: 0;
+            background: #0a0e1a;
+            color: #f0f4f8;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .login-card {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.05);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 102, 255, 0.2));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .login-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .login-subtitle {
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(15, 21, 36, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 16px;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input::placeholder {
+            color: #64748b;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
+            background: rgba(15, 21, 36, 0.95);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .login-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-footer p {
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .login-footer a {
+            color: #00d4ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .login-footer a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .alert-danger {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .alert-success {
+            background: rgba(0, 214, 143, 0.15);
+            color: #00d68f;
+            border: 1px solid rgba(0, 214, 143, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-bg"></div>
+    <div class="login-card">
+        <div class="login-logo">⚕️</div>
+        <h1 class="login-title">Secure Portal</h1>
+        <p class="login-subtitle">Authenticate to access your Health Dashboard</p>
+        
+        <div id="error" class="alert alert-danger" style="display: none;"></div>
+        <div id="success" class="alert alert-success" style="display: none;"></div>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="role">Account Role</label>
+                <select id="role" name="role" required style="width: 100%; padding: 12px 16px; background: rgba(15, 21, 36, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; font-size: 16px; color: #fff; margin-bottom: 5px;">
+                    <option value="user">🧑 Patient</option>
+                    <option value="doctor">🧑‍⚕️ Doctor</option>
+                    <option value="admin">🛡️ Administrator</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+            
+            <button type="submit" class="btn-login">Secure Login</button>
+        </form>
+        
+        <div class="login-footer">
+            <p>New patient? <a href="/register.html">Create an account</a></p>
+            <p><a href="/index.html">← Return to Home</a></p>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        // Handle login
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const role = document.getElementById('role').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Hide previous messages
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('success').style.display = 'none';
+            
+            try {
+                if (!email || !password) {
+                    showError('Please enter both email and password');
+                    return;
+                }
+
+                // Authenticate with the real backend
+                const data = await MedicalAI.request('/login', {
+                    method: 'POST',
+                    body: { email, password }
+                });
+
+                if (data.token) {
+                    // Store the real JWT token
+                    MedicalAI.setToken(data.token);
+                    
+                    showSuccess('Login successful! Redirecting to dashboard...');
+                    
+                    setTimeout(() => {
+                        if (role === 'admin') {
+                            window.location.href = '/admin.html';
+                        } else if (role === 'doctor') {
+                            window.location.href = '/doctor.html';
+                        } else {
+                            window.location.href = '/dashboard.html';
+                        }
+                    }, 1500);
+                } else {
+                    showError(data.error || 'Login failed. Invalid credentials.');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError(error.message || 'Login failed. Please check your credentials.');
+            }
+        }
+        
+        // Show error message
+        function showError(message) {
+            const errorElement = document.getElementById('error');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+        
+        // Show success message
+        function showSuccess(message) {
+            const successElement = document.getElementById('success');
+            successElement.textContent = message;
+            successElement.style.display = 'block';
+        }
+        
+        // Check if user is already logged in with a valid TOKEN (to avoid infinite redirects)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Also cleanup legacy mock 'user' from localStorage if it exists
+            localStorage.removeItem('user');
+            
+            if (MedicalAI.validateSession()) {
+                window.location.href = '/dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intelligent Appointment Booking System — Medical AI System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-bg"></div>
+    <script src="js/navigation.js"></script>
+    
+    <div class="booking-container">
+        <header class="booking-header">
+            <h1>🤖 Intelligent Appointment Booking</h1>
+            <p>Smart appointment scheduling based on your symptoms and priority</p>
+        </header>
+
+        <main class="booking-main">
+            <!-- Symptom Priority Assessment -->
+            <section class="priority-section">
+                <div class="priority-card">
+                    <h2>🔍 Priority Assessment</h2>
+                    <div class="priority-form">
+                        <!-- Age is fetched automatically from your profile -->
+                        <div class="form-group">
+                            <label for="symptomUrgency">Symptom Urgency</label>
+                            <select id="symptomUrgency">
+                                <option value="">Select urgency level</option>
+                                <option value="emergency">🚨 Emergency</option>
+                                <option value="urgent">⚡ Urgent</option>
+                                <option value="high">🔴 High Priority</option>
+                                <option value="medium">🟡 Medium Priority</option>
+                                <option value="low">🟢 Low Priority</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="position: relative;">
+                            <label for="symptomDescription">Brief Symptom Description</label>
+                            <textarea id="symptomDescription" rows="3" placeholder="Describe your symptoms briefly..."></textarea>
+                            <button id="voiceBtn" type="button" onclick="startVoiceDictation()" style="position: absolute; right: 10px; bottom: 10px; background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #fff; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s;" title="Use Voice Dictation">🎤</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="assessPriority()">Assess Priority</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Priority Result -->
+            <section id="priorityResult" class="priority-result" style="display: none;">
+                <div class="priority-score-card">
+                    <h3>Your Priority Score</h3>
+                    <div class="priority-display">
+                        <div class="score-circle" id="scoreCircle">
+                            <span class="score-number" id="scoreNumber">0</span>
+                        </div>
+                        <div class="priority-label" id="priorityLabel">Normal</div>
+                    </div>
+                    <div class="priority-factors">
+                        <h4>Priority Factors:</h4>
+                        <ul id="priorityFactors">
+                            <!-- Factors will be added here -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hospital Selection -->
+            <section id="hospitalSection" class="hospital-section" style="display: none;">
+                <div class="hospital-card">
+                    <h2>🏥 Recommended Hospitals</h2>
+                    <div class="hospital-options" id="hospitalOptions">
+                        <!-- Hospitals will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Speciality Selection -->
+            <section id="specialitySection" class="speciality-section" style="display: none;">
+                <div class="speciality-card">
+                    <h2>👨‍⚕️ Select Speciality</h2>
+                    <div class="speciality-grid" id="specialityGrid">
+                        <!-- Specialities will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Doctor Selection -->
+            <section id="doctorSection" class="doctor-section" style="display: none;">
+                <div class="doctor-card">
+                    <h2>👨‍⚕️ Available Doctors</h2>
+                    <div class="doctor-list" id="doctorList">
+                        <!-- Doctors will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Time Slot Selection -->
+            <section id="timeSlotSection" class="time-slot-section" style="display: none;">
+                <div class="time-slot-card">
+                    <h2>📅 Available Time Slots</h2>
+                    <div class="date-selector">
+                        <label>Select Date:</label>
+                        <input type="date" id="appointmentDate" onchange="loadTimeSlots()">
+                    </div>
+                    <div class="time-slots-grid" id="timeSlotsGrid">
+                        <!-- Time slots will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointment Summary -->
+            <section id="summarySection" class="summary-section" style="display: none;">
+                <div class="summary-card">
+                    <h2>📋 Appointment Summary</h2>
+                    <div class="appointment-details" id="appointmentDetails">
+                        <!-- Summary will be displayed here -->
+                    </div>
+                    <div class="booking-actions">
+                        <button class="btn btn-secondary" onclick="goBack()">Modify</button>
+                        <button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Booking Confirmation -->
+            <section id="confirmationSection" class="confirmation-section" style="display: none;">
+                <div class="confirmation-card">
+                    <div class="success-icon">✅</div>
+                    <h2>Appointment Confirmed!</h2>
+                    <div class="confirmation-details" id="confirmationDetails">
+                        <!-- Confirmation details will be shown here -->
+                    </div>
+                    <div class="confirmation-actions">
+                        <button class="btn btn-primary" onclick="viewDashboard()">Go to Dashboard</button>
+                        <button class="btn btn-secondary" onclick="addToCalendar()">Add to Calendar</button>
+                        <button class="btn btn-success" onclick="window.location.href='/diet-planner.html'" style="background: #28a745; border: none;">🥗 Get Diet Plan</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/medicalAIAnalyzer.js"></script>
+    <script>
+        // Global booking state
+        let bookingState = {
+            priority: null,
+            score: 0,
+            factors: [],
+            hospital: null,
+            speciality: null,
+            doctor: null,
+            date: null,
+            timeSlot: null,
+            patientInfo: null
+        };
+
+        // Real data holders (will be populated from API)
+        let hospitals = [];
+        let specialities = [];
+        let doctors = {};
+
+        async function initializeRealData() {
+            try {
+                const doctorsList = await MedicalAI.request('/doctors');
+                if (!Array.isArray(doctorsList)) return;
+
+                // 1. Derive Hospitals
+                const hostSet = new Set();
+                doctorsList.forEach(d => {
+                    if (d.hospital) hostSet.add(d.hospital);
+                });
+                hospitals = Array.from(hostSet).map((h, index) => ({
+                    id: index + 1,
+                    name: h,
+                    address: "Main Medical District",
+                    rating: (4.5 + (Math.random() * 0.4)).toFixed(1),
+                    emergency: true,
+                    distance: (2 + Math.random() * 5).toFixed(1) + " km",
+                    waitTime: (5 + Math.floor(Math.random() * 20)) + " min",
+                    specialities: [] // to be filled
+                }));
+
+                // 2. Derive Specialities and Doctors
+                doctorsList.forEach(d => {
+                    if (!doctors[d.specialty]) {
+                        doctors[d.specialty] = [];
+                        specialities.push({
+                            id: d.specialty,
+                            name: d.specialty,
+                            icon: getSpecialtyIcon(d.specialty),
+                            priority: 1
+                        });
+                    }
+                    doctors[d.specialty].push({
+                        ...d,
+                        experience: (5 + Math.floor(Math.random() * 15)) + " years",
+                        rating: (4.5 + (Math.random() * 0.4)).toFixed(1),
+                        available: true
+                    });
+
+                    // Add to hospital's speciality list
+                    const hosp = hospitals.find(h => h.name === d.hospital);
+                    if (hosp && !hosp.specialities.includes(d.specialty)) {
+                        hosp.specialities.push(d.specialty);
+                    }
+                });
+            } catch (e) {
+                console.error('Initialization error:', e);
+            }
+        }
+
+        function getSpecialtyIcon(name) {
+            const icons = {
+                'Cardiology': '❤️',
+                'Neurology': '🧠',
+                'Orthopedics': '🦴',
+                'Dental': '🦷',
+                'General Medicine': '🩺',
+                'Pediatrics': '👶',
+                'Emergency Medicine': '🚨'
+            };
+            return icons[name] || '👨‍⚕️';
+        }
+
+        // Voice Dictation (Web Speech API)
+        function startVoiceDictation() {
+            if (!('webkitSpeechRecognition' in window)) {
+                alert("Sorry, your browser does not support Voice Dictation. Try Google Chrome.");
+                return;
+            }
+            const btn = document.getElementById('voiceBtn');
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = "en-US";
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            btn.style.background = "#e74c3c";
+            btn.style.borderColor = "#c0392b";
+            btn.innerText = "🛑";
+            
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                document.getElementById('symptomDescription').value += (document.getElementById('symptomDescription').value ? ' ' : '') + speechResult;
+            };
+
+            recognition.onspeechend = function() {
+                recognition.stop();
+            };
+
+            recognition.onend = function() {
+                btn.style.background = "rgba(0, 212, 255, 0.2)";
+                btn.style.borderColor = "#00d4ff";
+                btn.innerText = "🎤";
+            };
+            
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error", event.error);
+                btn.style.background = "rgba(0, 212, 255, 0.2)";
+                btn.style.borderColor = "#00d4ff";
+                btn.innerText = "🎤";
+            };
+        }
+
+        // Global user age tracker
+        let userAge = 25; // fallback
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeRealData();
+            try {
+                const me = await MedicalAI.request('/me');
+                if (me && me.age) userAge = parseInt(me.age);
+            } catch(e) { console.warn('Could not load user age:', e); }
+        });
+
+        // Assess priority based on symptoms and age
+        function assessPriority() {
+            const age = userAge;
+            const urgency = document.getElementById('symptomUrgency').value;
+            const description = document.getElementById('symptomDescription').value;
+
+            if (!urgency) {
+                alert('Please select an urgency level');
+                return;
+            }
+
+            // Calculate priority score
+            let score = 50; // Base score
+            const factors = [];
+
+            // Age-based scoring
+            if (age > 65) {
+                score += 20;
+                factors.push('Elderly patient (65+) - +20 points');
+            } else if (age > 50) {
+                score += 10;
+                factors.push('Senior patient (50+) - +10 points');
+            } else if (age < 12) {
+                score += 15;
+                factors.push('Pediatric patient - +15 points');
+            }
+
+            // Urgency-based scoring
+            const urgencyScores = {
+                'emergency': 30,
+                'urgent': 20,
+                'high': 15,
+                'medium': 10,
+                'low': 5
+            };
+            score += urgencyScores[urgency] || 0;
+            factors.push(`${urgency.charAt(0).toUpperCase() + urgency.slice(1)} urgency - +${urgencyScores[urgency]} points`);
+
+            // Symptom analysis
+            if (description) {
+                const emergencyKeywords = ['chest pain', 'difficulty breathing', 'severe', 'unconscious', 'bleeding'];
+                const foundKeywords = emergencyKeywords.filter(keyword => 
+                    description.toLowerCase().includes(keyword)
+                );
+                
+                if (foundKeywords.length > 0) {
+                    score += foundKeywords.length * 10;
+                    factors.push(`Emergency symptoms detected - +${foundKeywords.length * 10} points`);
+                }
+            }
+
+            // Cap the score at 100
+            score = Math.min(score, 100);
+
+            // Determine priority level
+            let priority = 'normal';
+            if (score >= 80) {
+                priority = 'emergency';
+            } else if (score >= 60) {
+                priority = 'urgent';
+            } else if (score >= 40) {
+                priority = 'high';
+            } else if (score >= 20) {
+                priority = 'medium';
+            }
+
+            // AI Specialty Suggestion
+            const analyzer = new MedicalAIAnalyzer();
+            const recommendedSpecialty = analyzer.suggestSpecialty(description);
+            factors.push(`<strong>AI Recommendation:</strong> Book under <strong>${recommendedSpecialty}</strong> department.`);
+
+            // Update booking state
+            bookingState.priority = priority;
+            bookingState.score = score;
+            bookingState.factors = factors;
+            bookingState.patientInfo = { age, urgency, description, recommendedSpecialty };
+
+            // Display results
+            displayPriorityResult(priority, score, factors);
+        }
+
+        // Display priority assessment results
+        function displayPriorityResult(priority, score, factors) {
+            const resultSection = document.getElementById('priorityResult');
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreNumber = document.getElementById('scoreNumber');
+            const priorityLabel = document.getElementById('priorityLabel');
+            const factorsList = document.getElementById('priorityFactors');
+
+            // Update score display
+            scoreNumber.textContent = score;
+            priorityLabel.textContent = priority.charAt(0).toUpperCase() + priority.slice(1);
+
+            // Set color based on priority
+            const colors = {
+                'emergency': '#e74c3c',
+                'urgent': '#f39c12',
+                'high': '#e67e22',
+                'medium': '#f1c40f',
+                'normal': '#27ae60'
+            };
+            scoreCircle.style.background = `conic-gradient(${colors[priority]} ${score}%, #ecf0f1 ${score}%)`;
+
+            // Display factors
+            factorsList.innerHTML = factors.map(factor => `<li>${factor}</li>`).join('');
+
+            // Show result section
+            resultSection.style.display = 'block';
+
+            // Auto-proceed to hospital selection after 2 seconds
+            setTimeout(() => {
+                loadHospitals(priority);
+            }, 2000);
+        }
+
+        // Load recommended hospitals
+        function loadHospitals(priority) {
+            const hospitalSection = document.getElementById('hospitalSection');
+            const hospitalOptions = document.getElementById('hospitalOptions');
+
+            // Filter and sort hospitals based on priority
+            let recommendedHospitals = hospitals;
+            
+            if (priority === 'emergency') {
+                recommendedHospitals = hospitals.filter(h => h.emergency);
+            }
+
+            // Sort by rating and wait time
+            recommendedHospitals.sort((a, b) => {
+                if (priority === 'emergency') {
+                    return a.waitTime.localeCompare(b.waitTime);
+                }
+                return b.rating - a.rating;
+            });
+
+            // Display hospitals
+            hospitalOptions.innerHTML = recommendedHospitals.map(hospital => `
+                <div class="hospital-option" onclick="selectHospital(${hospital.id})">
+                    <div class="hospital-info">
+                        <h3>${hospital.name}</h3>
+                        <p>📍 ${hospital.address}</p>
+                        <div class="hospital-meta">
+                            <span class="rating">⭐ ${hospital.rating}</span>
+                            <span class="distance">🚗 ${hospital.distance}</span>
+                            <span class="wait-time">⏱️ ${hospital.waitTime}</span>
+                            ${hospital.emergency ? '<span class="emergency-badge">🚨 24/7</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="hospital-specialities">
+                        ${hospital.specialities.map(spec => `<span class="speciality-tag">${spec}</span>`).join('')}
+                    </div>
+                    <button class="btn btn-secondary" style="margin-top: 15px; padding: 5px 10px; font-size: 0.85rem;" onclick="event.stopPropagation(); window.open('https://www.google.com/maps/search/' + encodeURI('${hospital.name} ${hospital.address}'), '_blank')">🗺️ View on Maps</button>
+                </div>
+            `).join('');
+
+            hospitalSection.style.display = 'block';
+            hospitalSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Select hospital
+        function selectHospital(hospitalId) {
+            bookingState.hospital = hospitals.find(h => h.id === hospitalId);
+            loadSpecialities(bookingState.hospital.specialities);
+        }
+
+        // Load specialities
+        function loadSpecialities(availableSpecialities) {
+            const specialitySection = document.getElementById('specialitySection');
+            const specialityGrid = document.getElementById('specialityGrid');
+
+            // Filter specialities based on hospital availability
+            const availableSpecialitiesData = specialities.filter(spec => 
+                availableSpecialities.includes(spec.name)
+            );
+
+            // Sort by priority (higher priority first for urgent cases)
+            if (bookingState.priority === 'emergency' || bookingState.priority === 'urgent') {
+                availableSpecialitiesData.sort((a, b) => b.priority - a.priority);
+            }
+
+            specialityGrid.innerHTML = availableSpecialitiesData.map(speciality => `
+                <div class="speciality-option" onclick="selectSpeciality('${speciality.id}')">
+                    <div class="speciality-icon">${speciality.icon}</div>
+                    <div class="speciality-name">${speciality.name}</div>
+                </div>
+            `).join('');
+
+            specialitySection.style.display = 'block';
+            specialitySection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Select speciality
+        function selectSpeciality(specialityId) {
+            bookingState.speciality = specialities.find(s => s.id === specialityId);
+            loadDoctors(specialityId);
+        }
+
+        // Load doctors
+        function loadDoctors(specialityId) {
+            const doctorSection = document.getElementById('doctorSection');
+            const doctorList = document.getElementById('doctorList');
+
+            const availableDoctors = doctors[specialityId] || [];
+
+            // Sort by rating and availability
+            availableDoctors.sort((a, b) => {
+                if (a.available && !b.available) return -1;
+                if (!a.available && b.available) return 1;
+                return b.rating - a.rating;
+            });
+
+            doctorList.innerHTML = availableDoctors.map(doctor => `
+                <div class="doctor-option ${!doctor.available ? 'unavailable' : ''}" onclick="selectDoctor(${doctor.id})">
+                    <div class="doctor-avatar">👨‍⚕️</div>
+                    <div class="doctor-info">
+                        <h3>${doctor.name}</h3>
+                        <p>💼 ${doctor.experience}</p>
+                        <div class="doctor-meta">
+                            <span class="rating">⭐ ${doctor.rating}</span>
+                            <span class="availability">${doctor.available ? '✅ Available' : '❌ Unavailable'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            doctorSection.style.display = 'block';
+            doctorSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Select doctor
+        function selectDoctor(doctorId) {
+            const allDoctors = Object.values(doctors).flat();
+            const doctor = allDoctors.find(d => d.id === doctorId);
+            
+            if (!doctor.available) {
+                alert('This doctor is not available. Please select another doctor.');
+                return;
+            }
+
+            bookingState.doctor = doctor;
+            loadTimeSlotSelection();
+        }
+
+        // Load time slot selection
+        function loadTimeSlotSelection() {
+            const timeSlotSection = document.getElementById('timeSlotSection');
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointmentDate').min = today;
+            document.getElementById('appointmentDate').value = today;
+
+            timeSlotSection.style.display = 'block';
+            timeSlotSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Load time slots for today
+            loadTimeSlots();
+        }
+
+        // Load time slots for selected date
+        function loadTimeSlots() {
+            const selectedDate = document.getElementById('appointmentDate').value;
+            const timeSlotsGrid = document.getElementById('timeSlotsGrid');
+
+            if (!selectedDate) return;
+
+            // Generate time slots based on priority
+            const timeSlots = generateTimeSlots(selectedDate, bookingState.priority);
+
+            timeSlotsGrid.innerHTML = timeSlots.map(slot => `
+                <div class="time-slot ${slot.available ? '' : 'disabled'}" 
+                     onclick="${slot.available ? `selectTimeSlot('${slot.time}')` : ''}">
+                    <div class="slot-time">${slot.time}</div>
+                    ${slot.priority ? `<div class="slot-priority">${slot.priority}</div>` : ''}
+                    ${!slot.available ? '<div class="slot-unavailable">Booked</div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        // Generate time slots
+        function generateTimeSlots(date, priority) {
+            const slots = [];
+            const isToday = new Date(date).toDateString() === new Date().toDateString();
+            const currentTime = new Date();
+            
+            // Time slots from 9 AM to 6 PM
+            for (let hour = 9; hour <= 18; hour++) {
+                for (let minute = 0; minute < 60; minute += 30) {
+                    const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                    const slotTime = new Date(`${date}T${time}`);
+                    
+                    // Skip past times for today
+                    if (isToday && slotTime < currentTime) {
+                        continue;
+                    }
+
+                    // Priority patients get earlier slots
+                    let available = Math.random() > 0.3; // 70% availability
+                    let priorityLabel = null;
+
+                    if (priority === 'emergency' || priority === 'urgent') {
+                        available = true; // Always available for priority patients
+                        if (hour <= 11) {
+                            priorityLabel = 'Priority';
+                        }
+                    }
+
+                    slots.push({
+                        time,
+                        available,
+                        priority: priorityLabel
+                    });
+                }
+            }
+
+            return slots;
+        }
+
+        // Select time slot
+        function selectTimeSlot(time) {
+            bookingState.date = document.getElementById('appointmentDate').value;
+            bookingState.timeSlot = time;
+            showSummary();
+        }
+
+        // Show appointment summary
+        function showSummary() {
+            const summarySection = document.getElementById('summarySection');
+            const appointmentDetails = document.getElementById('appointmentDetails');
+
+            appointmentDetails.innerHTML = `
+                <div class="summary-item">
+                    <span class="summary-label">Hospital:</span>
+                    <span class="summary-value">${bookingState.hospital.name}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Speciality:</span>
+                    <span class="summary-value">${bookingState.speciality.name}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Doctor:</span>
+                    <span class="summary-value">${bookingState.doctor.name}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Date:</span>
+                    <span class="summary-value">${new Date(bookingState.date).toLocaleDateString()}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Time:</span>
+                    <span class="summary-value">${bookingState.timeSlot}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Priority:</span>
+                    <span class="summary-value priority-${bookingState.priority}">${bookingState.priority.toUpperCase()}</span>
+                </div>
+            `;
+
+            summarySection.style.display = 'block';
+            summarySection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Confirm booking
+        async function confirmBooking() {
+            try {
+                // Use local date parts instead of UTC to avoid "day-off" errors
+                const d = new Date(bookingState.date);
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const datePart = `${year}-${month}-${day}`;
+                let timePart = '09:00:00';
+                if (bookingState.timeSlot) {
+                    const parts = bookingState.timeSlot.split(' ');
+                    const time = parts[0];
+                    const period = parts[1];
+                    
+                    let [hours, minutes] = time.split(':');
+                    hours = parseInt(hours, 10);
+                    
+                    if (period) {
+                        if (period.toUpperCase() === 'PM' && hours < 12) hours += 12;
+                        if (period.toUpperCase() === 'AM' && hours === 12) hours = 0;
+                    }
+                    timePart = `${hours.toString().padStart(2, '0')}:${minutes}:00`;
+                }
+                
+                const slotAtStr = `${datePart}T${timePart}`;
+
+                const bookingData = {
+                    doctor_id: bookingState.doctor ? bookingState.doctor.id : 1,
+                    slot_at: slotAtStr,
+                    notes: `Priority: ${bookingState.priority.toUpperCase()}`
+                };
+
+                const response = await MedicalAI.request('/appointments', {
+                    method: 'POST',
+                    body: bookingData
+                });
+
+                if (response.id || response.success || (response.appointment && response.appointment.id)) {
+                    showConfirmation(response.appointment || response);
+                } else {
+                    throw new Error(response.error || 'Booking failed');
+                }
+            } catch (error) {
+                console.error('Booking error:', error);
+                alert('Failed to book appointment: ' + error.message);
+            }
+        }
+
+        // Show booking confirmation
+        function showConfirmation(appointment) {
+            const confirmationSection = document.getElementById('confirmationSection');
+            const confirmationDetails = document.getElementById('confirmationDetails');
+
+            confirmationDetails.innerHTML = `
+                <div class="confirmation-item">
+                    <strong>Appointment ID:</strong> #${appointment.id}
+                </div>
+                <div class="confirmation-item">
+                    <strong>Hospital:</strong> ${bookingState.hospital.name}
+                </div>
+                <div class="confirmation-item">
+                    <strong>Doctor:</strong> ${bookingState.doctor.name}
+                </div>
+                <div class="confirmation-item">
+                    <strong>Date & Time:</strong> ${new Date(bookingState.date).toLocaleDateString()} at ${bookingState.timeSlot}
+                </div>
+                <div class="confirmation-item">
+                    <strong>Address:</strong> ${bookingState.hospital.address}
+                </div>
+                <div class="confirmation-item">
+                    <strong>Instructions:</strong> Please arrive 15 minutes early with your ID and medical records
+                </div>
+            `;
+
+            confirmationSection.style.display = 'block';
+            confirmationSection.scrollIntoView({ behavior: 'smooth' });
+
+            // Send confirmation notification
+            sendBookingConfirmation(appointment);
+        }
+
+        // Send booking confirmation
+        async function sendBookingConfirmation(appointment) {
+            try {
+                await MedicalAI.request('/appointments/confirm', {
+                    method: 'POST',
+                    body: {
+                        appointmentId: appointment.id,
+                        contactMethod: 'sms'
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to send confirmation:', error);
+            }
+        }
+
+        // Navigation functions
+        function goBack() {
+            // Go back to previous step
+            if (bookingState.timeSlot) {
+                document.getElementById('summarySection').style.display = 'none';
+                document.getElementById('timeSlotSection').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function viewDashboard() {
+            window.location.href = '/dashboard.html';
+        }
+
+        function addToCalendar() {
+            const event = {
+                title: `Doctor Appointment - ${bookingState.doctor.name}`,
+                start: `${bookingState.date}T${bookingState.timeSlot}`,
+                location: bookingState.hospital.address,
+                description: `Appointment at ${bookingState.hospital.name} with ${bookingState.doctor.name}`
+            };
+
+            // Create calendar link (Google Calendar)
+            const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${event.start.replace(/[-:]/g, '')}/${event.start.replace(/[-:]/g, '')}&location=${encodeURIComponent(event.location)}&details=${encodeURIComponent(event.description)}`;
+            
+            window.open(calendarUrl, '_blank');
+        }
+    </script>
+    
+    <style>
+        .booking-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .booking-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .booking-header h1 {
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .booking-header p {
+            color: var(--muted);
+        }
+
+        .priority-card,
+        .hospital-card,
+        .speciality-card,
+        .doctor-card,
+        .time-slot-card,
+        .summary-card,
+        .confirmation-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .priority-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .priority-result {
+            text-align: center;
+        }
+
+        .priority-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2rem 0;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: conic-gradient(#27ae60 0%, #ecf0f1 0%);
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .priority-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            text-transform: uppercase;
+        }
+
+        .priority-factors {
+            text-align: left;
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: var(--radius);
+        }
+
+        .priority-factors ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .hospital-option {
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hospital-option:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .hospital-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+        }
+
+        .hospital-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hospital-meta span {
+            font-size: 0.9rem;
+        }
+
+        .emergency-badge {
+            background: var(--emergency);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .hospital-specialities {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .speciality-tag {
+            background: var(--surface);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .speciality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .speciality-option {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .speciality-option:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .speciality-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .doctor-option:hover:not(.unavailable) {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .doctor-option.unavailable {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .doctor-avatar {
+            font-size: 3rem;
+        }
+
+        .doctor-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+        }
+
+        .doctor-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .date-selector {
+            margin-bottom: 2rem;
+        }
+
+        .date-selector label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .date-selector input {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .time-slot {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .time-slot:hover:not(.disabled) {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .time-slot.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slot-time {
+            font-weight: 600;
+        }
+
+        .slot-priority {
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+        }
+
+        .slot-unavailable {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 600;
+        }
+
+        .priority-emergency { color: var(--emergency); font-weight: bold; }
+        .priority-urgent { color: var(--warn); font-weight: bold; }
+        .priority-high { color: var(--danger); font-weight: bold; }
+
+        .booking-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .confirmation-card {
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-item {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .confirmation-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .speciality-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .time-slots-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .booking-actions,
+            .confirmation-actions {
+                flex-direction: column;
+            }
+            
+            .hospital-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</body>
+</html>

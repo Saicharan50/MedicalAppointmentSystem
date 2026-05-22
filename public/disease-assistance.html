@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disease Assistance System — Medical AI</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .disease-container {
+            max-width: 900px;
+            margin: 100px auto 40px;
+            padding: 0 20px;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            color: #00d4ff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .header-section p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            background: rgba(20, 25, 41, 0.65);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(15, 21, 36, 0.8);
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0,212,255,0.2);
+        }
+
+        .search-box button {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+        }
+
+        .results-container {
+            display: none;
+            gap: 30px;
+            flex-direction: column;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .info-card {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+
+        .info-card h3 {
+            color: #00d4ff;
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-card li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .info-card li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #00d4ff;
+        }
+
+        .overview-text {
+            color: #f8fafc;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .loading-overlay {
+            display: none;
+            text-align: center;
+            padding: 60px 0;
+            color: #00d4ff;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 212, 255, 0.2);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .emergency-alert {
+            background: linear-gradient(135deg, rgba(255, 56, 56, 0.15) 0%, rgba(204, 28, 28, 0.15) 100%);
+            border: 1px solid rgba(255, 56, 56, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #ffb8b8;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .emergency-alert strong {
+            color: #ff4d4d;
+        }
+    </style>
+  </head>
+  <body>
+    <div class="premium-bg"></div>
+    <script src="js/navigation.js"></script>
+
+    <div class="disease-container">
+        <div class="header-section">
+            <h1>🦠 Disease Assistance System</h1>
+            <p>Our Advanced Medical AI can analyze specific diseases, conditions, or infections to provide comprehensive guidelines, symptoms, and emergency indicators.</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="diseaseInput" placeholder="e.g., Asthma, Dengue, Diabetes..." onkeypress="handleKeyPress(event)">
+            <button class="btn btn-primary neon-glow" onclick="analyzeDisease()">Analyze Disease</button>
+        </div>
+
+        <div class="loading-overlay" id="loadingState">
+            <div class="spinner"></div>
+            <h3>AI is analyzing medical databases...</h3>
+            <p>Gathering comprehensive symptoms and treatment guidelines.</p>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div class="info-card">
+                <h3><span style="font-size: 1.8rem;">📖</span> General Overview</h3>
+                <p class="overview-text" id="resOverview">Loading...</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div class="info-card">
+                    <h3><span style="font-size: 1.8rem;">⚠️</span> Causes & Triggers</h3>
+                    <ul id="resCauses"></ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><span style="font-size: 1.8rem;">🌡️</span> Common Symptoms</h3>
+                    <ul id="resSymptoms"></ul>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div class="info-card">
+                    <h3><span style="font-size: 1.8rem;">🛡️</span> Prevention Steps</h3>
+                    <ul id="resPrevention"></ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><span style="font-size: 1.8rem;">🏡</span> Care at Home</h3>
+                    <ul id="resHomeCare"></ul>
+                </div>
+            </div>
+
+            <div class="emergency-alert">
+                <span style="font-size: 2rem;">🚨</span>
+                <div>
+                    <strong>When to seek immediate medical attention:</strong>
+                    <div id="resEmergency" style="margin-top: 8px;">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Check Auth
+        if (!MedicalAI.token()) {
+            window.location.href = '/login.html';
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') analyzeDisease();
+        }
+
+        async function analyzeDisease() {
+            const input = document.getElementById('diseaseInput').value.trim();
+            if (!input) return alert('Please enter a disease or condition to search.');
+
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('loadingState').style.display = 'block';
+
+            try {
+                const response = await MedicalAI.request('/disease-info', {
+                    method: 'POST',
+                    body: { diseaseName: input }
+                });
+
+                document.getElementById('loadingState').style.display = 'none';
+                
+                if (response.error) {
+                    alert('Error: ' + response.error);
+                    return;
+                }
+
+                populateResults(response);
+                document.getElementById('resultsContainer').style.display = 'flex';
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingState').style.display = 'none';
+                alert('Connection API failed: ' + (err.message || 'Please try again later.'));
+            }
+        }
+
+        function populateResults(data) {
+            document.getElementById('resOverview').textContent = data.overview || 'No overview provided.';
+            document.getElementById('resEmergency').textContent = data.whenToSeeDoctor || 'If symptoms worsen, please visit a doctor.';
+            
+            const renderList = (id, items) => {
+                const ul = document.getElementById(id);
+                ul.innerHTML = '';
+                if (!items || !items.length) {
+                    ul.innerHTML = '<li>No data available</li>';
+                    return;
+                }
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    ul.appendChild(li);
+                });
+            };
+
+            renderList('resCauses', data.causes);
+            renderList('resSymptoms', data.symptoms);
+            renderList('resPrevention', data.prevention);
+            renderList('resHomeCare', data.homeCare);
+        }
+    </script>
+  </body>
+</html>

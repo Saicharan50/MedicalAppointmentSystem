@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Disease Detection — Medical AI</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(204, 0, 255, 0.1), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(0, 212, 255, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+
+        .detection-container {
+            max-width: 1000px;
+            margin: 100px auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 800px) {
+            .detection-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .header-section {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            color: #cc00ff; /* A unique purple color for detection */
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(204, 0, 255, 0.3);
+        }
+
+        .header-section p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .input-panel {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(204, 0, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(15, 21, 36, 0.8);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #cc00ff;
+            box-shadow: 0 0 10px rgba(204, 0, 255, 0.2);
+        }
+
+        .detect-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #cc00ff 0%, #00d4ff 100%);
+            border: none;
+            padding: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(204, 0, 255, 0.3);
+        }
+
+        .detect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(204, 0, 255, 0.4);
+        }
+
+        .results-panel {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            animation: fadeInUp 1s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .prediction-card {
+            background: rgba(15, 21, 36, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .prediction-card:hover {
+            border-color: rgba(204, 0, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .pred-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .pred-header h3 {
+            color: #cc00ff;
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .probability-badge {
+            background: rgba(204, 0, 255, 0.15);
+            color: #e580ff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(204, 0, 255, 0.3);
+        }
+
+        .pred-reasoning {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .recommendation {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 4px solid #00d4ff;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+            color: #cc00ff;
+            grid-column: 1 / -1;
+        }
+
+        .pulse-loader {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #cc00ff;
+            margin: 0 auto 20px;
+            animation: pulse-loader 1s infinite;
+        }
+
+        @keyframes pulse-loader {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 20px #cc00ff; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+    </style>
+  </head>
+  <body>
+    <div class="premium-bg"></div>
+    <script src="js/navigation.js"></script>
+
+    <div class="detection-container">
+        <div class="header-section">
+            <h1>🔬 AI Disease Detection</h1>
+            <p>Input patient vitals, medical indicators, and symptoms to predict potential diseases using deep clinical AI models.</p>
+        </div>
+
+        <div class="input-panel">
+            <h2 style="color: white; margin-top: 0; margin-bottom: 20px; font-size: 1.3rem;">Patient Profile</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="detAge" placeholder="e.g. 45" />
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="detGender">
+                        <option value="">Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Vitals & Medical History (Optional)</label>
+                <textarea id="detVitals" rows="2" placeholder="e.g. High blood pressure (140/90), diabetic history..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Current Symptoms (Required)</label>
+                <textarea id="detSymptoms" rows="4" placeholder="Describe symptoms specifically... e.g. sharp chest pain, shortness of breath, numbness in left arm"></textarea>
+            </div>
+
+            <button class="detect-btn" onclick="runDetection()">Predict Disease Insights →</button>
+        </div>
+
+        <div class="loading-state" id="loadingView">
+            <div class="pulse-loader"></div>
+            <h3>Running Diagnostic Models...</h3>
+            <p>Analyzing clinical vectors and pattern matching.</p>
+        </div>
+
+        <div class="results-panel" id="resultsView" style="display: none;">
+            <h2 style="color: white; margin-top: 0; font-size: 1.3rem;">Detection Results</h2>
+            <div id="predictionsList">
+                <!-- Data injected via JS -->
+            </div>
+            <div class="recommendation" id="recommendationText">
+                <!-- Data injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!MedicalAI.token()) {
+            window.location.href = '/login.html';
+        }
+
+        async function runDetection() {
+            const symptoms = document.getElementById('detSymptoms').value.trim();
+            if (!symptoms) {
+                alert('Please enter current symptoms to run detection.');
+                return;
+            }
+
+            const dataPayload = {
+                age: document.getElementById('detAge').value,
+                gender: document.getElementById('detGender').value,
+                vitals: document.getElementById('detVitals').value,
+                symptoms: symptoms
+            };
+
+            document.getElementById('resultsView').style.display = 'none';
+            document.getElementById('loadingView').style.display = 'block';
+
+            try {
+                const response = await MedicalAI.request('/detect-disease', {
+                    method: 'POST',
+                    body: dataPayload
+                });
+
+                document.getElementById('loadingView').style.display = 'none';
+
+                if (response.error) {
+                    alert('Error: ' + response.error);
+                    return;
+                }
+
+                renderResults(response);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingView').style.display = 'none';
+                alert('Failed to connect to diagnostic server.');
+            }
+        }
+
+        function renderResults(data) {
+            const list = document.getElementById('predictionsList');
+            list.innerHTML = '';
+
+            const formatPrediction = (pred, delayIndex) => `
+                <div class="prediction-card" style="animation: fadeInUp 0.5s ease-out ${0.2 * delayIndex}s both;">
+                    <div class="pred-header">
+                        <h3>${pred.diseaseName}</h3>
+                        <div class="probability-badge">${pred.probability}</div>
+                    </div>
+                    <p class="pred-reasoning">${pred.reasoning}</p>
+                </div>
+            `;
+
+            if (data.predictions && data.predictions.length > 0) {
+                data.predictions.forEach((p, idx) => {
+                    list.innerHTML += formatPrediction(p, idx + 1);
+                });
+            } else {
+                list.innerHTML = `<p style="color: white;">No specific diseases detected. Please provide more detailed symptoms.</p>`;
+            }
+
+            document.getElementById('recommendationText').innerHTML = `
+                <strong>Next Steps:</strong> ${data.recommendation || 'Please consult a registered medical professional for a formal diagnosis.'}
+            `;
+
+            document.getElementById('resultsView').style.display = 'flex';
+        }
+    </script>
+  </body>
+</html>

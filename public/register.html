@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register — Medical AI System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        :root {
+            --font: 'Inter', sans-serif;
+        }
+        
+        body {
+            font-family: var(--font);
+            margin: 0;
+            padding: 0;
+            background: #0a0e1a;
+            color: #f0f4f8;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .register-container {
+            width: 100%;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .register-card {
+            background: rgba(20, 25, 41, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.05);
+            width: 100%;
+            max-width: 700px;
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 102, 255, 0.2));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .register-header h1 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .register-header p {
+            color: #94a3b8;
+        }
+
+        .form-section {
+            background: rgba(15, 21, 36, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section h3 {
+            color: #00d4ff;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(10, 14, 26, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 15px;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group input::placeholder, 
+        .form-group textarea::placeholder {
+            color: #64748b;
+        }
+
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
+            background: rgba(10, 14, 26, 0.95);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-label {
+            display: flex !important;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            color: #94a3b8 !important;
+            font-weight: 400 !important;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: #00d4ff;
+            transform: scale(1.2);
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0066ff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+            margin: 1.5rem 0 1rem;
+        }
+
+        .btn-full:hover {
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .form-actions {
+            text-align: center;
+        }
+
+        .btn-link {
+            color: #00d4ff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .alert-danger {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .alert-success {
+            background: rgba(0, 214, 143, 0.15);
+            color: #00d68f;
+            border: 1px solid rgba(0, 214, 143, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-bg"></div>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="login-logo">⚕️</div>
+                <h1>Join Medical AI</h1>
+                <p>Create your secure healthcare account</p>
+            </div>
+            
+            <form class="register-form" id="registerForm">
+                <div id="err" class="alert alert-danger" style="display: none"></div>
+                <div id="success" class="alert alert-success" style="display: none"></div>
+                
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3>👤 Personal Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name" />
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" required placeholder="Enter your email" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number" />
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" required min="1" max="120" placeholder="Enter your age" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea id="address" name="address" required placeholder="Enter your full address"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Medical Information -->
+                <div class="form-section">
+                    <h3>🏥 Medical Information</h3>
+                    <div class="form-group">
+                        <label for="bloodGroup">Blood Group</label>
+                        <select id="bloodGroup" name="bloodGroup" required>
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicalConditions">Existing Medical Conditions</label>
+                        <textarea id="medicalConditions" name="medicalConditions" placeholder="List any existing medical conditions (if any)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="allergies">Allergies</label>
+                        <textarea id="allergies" name="allergies" placeholder="List any known allergies (if any)"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Guardian Information -->
+                <div class="form-section" id="guardianSection">
+                    <h3>👨‍👩‍👧‍👦 Guardian Information</h3>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="addGuardian" name="addGuardian" onchange="toggleGuardianSection()">
+                            Add guardian/emergency contact
+                        </label>
+                    </div>
+                    <div id="guardianFields" style="display: none; margin-top: 1.5rem;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="guardianName">Guardian Name</label>
+                                <input type="text" id="guardianName" name="guardianName" placeholder="Guardian's full name" />
+                            </div>
+                            <div class="form-group">
+                                <label for="guardianPhone">Guardian Phone</label>
+                                <input type="tel" id="guardianPhone" name="guardianPhone" placeholder="Guardian's phone number" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="guardianEmail">Guardian Email</label>
+                            <input type="email" id="guardianEmail" name="guardianEmail" placeholder="Guardian's email address" />
+                        </div>
+                        <div class="form-group">
+                            <label for="relationship">Relationship</label>
+                            <select id="relationship" name="relationship">
+                                <option value="">Select Relationship</option>
+                                <option value="parent">Parent</option>
+                                <option value="spouse">Spouse</option>
+                                <option value="child">Child</option>
+                                <option value="sibling">Sibling</option>
+                                <option value="friend">Friend</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Account Security -->
+                <div class="form-section">
+                    <h3>🔐 Account Security</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required placeholder="Create a strong password" />
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm your password" />
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Terms and Submit -->
+                <div class="form-actions">
+                    <div class="form-group">
+                        <label class="checkbox-label" style="justify-content: center;">
+                            <input type="checkbox" id="terms" name="terms" required>
+                            <span>I agree to the <a href="/terms.html" target="_blank" style="color: #00d4ff;">Terms and Conditions</a></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-full">Create Account</button>
+                    <a href="/login.html" class="btn-link">Already have an account? Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script>
+        // Auto-show guardian section for age > 50
+        document.getElementById('age').addEventListener('change', function() {
+            const age = parseInt(this.value);
+            if (age > 50) {
+                document.getElementById('addGuardian').checked = true;
+                toggleGuardianSection();
+                document.getElementById('guardianFields').style.display = 'block';
+            }
+        });
+        
+        function toggleGuardianSection() {
+            const checkbox = document.getElementById('addGuardian');
+            const fields = document.getElementById('guardianFields');
+            fields.style.display = checkbox.checked ? 'block' : 'none';
+            
+            if (checkbox.checked) {
+                document.getElementById('guardianName').required = true;
+                document.getElementById('guardianPhone').required = true;
+            } else {
+                document.getElementById('guardianName').required = false;
+                document.getElementById('guardianPhone').required = false;
+            }
+        }
+        
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const err = document.getElementById('err');
+            const success = document.getElementById('success');
+            err.style.display = 'none';
+            success.style.display = 'none';
+            
+            const formData = new FormData(e.target);
+            
+            // Password validation
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            
+            if (password !== confirmPassword) {
+                err.textContent = 'Passwords do not match';
+                err.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 6) {
+                err.textContent = 'Password must be at least 6 characters long';
+                err.style.display = 'block';
+                return;
+            }
+            
+            // Prepare registration data
+            const userData = {
+                full_name: formData.get('fullName'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                age: parseInt(formData.get('age')),
+                address: formData.get('address'),
+                blood_group: formData.get('bloodGroup'),
+                medical_conditions: formData.get('medicalConditions'),
+                allergies: formData.get('allergies'),
+                password: password
+            };
+            
+            // Add guardian information if provided
+            if (formData.get('addGuardian')) {
+                userData.guardian = {
+                    name: formData.get('guardianName'),
+                    phone: formData.get('guardianPhone'),
+                    email: formData.get('guardianEmail'),
+                    relationship: formData.get('relationship')
+                };
+            }
+            
+            try {
+                const data = await MedicalAI.request('/register', {
+                    method: 'POST',
+                    body: userData
+                });
+                
+                if (data.success) {
+                    success.textContent = 'Registration successful! Redirecting to login...';
+                    success.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        MedicalAI.to('/login.html');
+                    }, 2000);
+                } else {
+                    throw new Error(data.error || 'Registration failed');
+                }
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                err.textContent = error.message || 'Registration failed. Please try again.';
+                err.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

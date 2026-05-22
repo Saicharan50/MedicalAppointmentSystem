@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Medical AI System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 102, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 80%, rgba(40, 167, 69, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: pulse-bg 15s infinite alternate;
+        }
+        @keyframes pulse-bg {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Dashboard Premium Overrides */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .action-card {
+            background: rgba(20, 25, 41, 0.45) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: blur(20px) !important;
+            border-radius: 20px !important;
+            padding: 25px !important;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.7s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-8px) scale(1.02) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 20px 40px -10px rgba(0, 212, 255, 0.2) !important;
+        }
+
+        .action-card:hover::before {
+            left: 200%;
+        }
+
+        .action-icon {
+            font-size: 2.5rem !important;
+            margin-bottom: 15px !important;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+        }
+
+        .action-content h3 {
+            font-size: 1.2rem !important;
+            margin-bottom: 8px !important;
+            color: #fff !important;
+        }
+
+        .action-content p {
+            color: #94a3b8 !important;
+            font-size: 0.95rem !important;
+        }
+
+        .action-arrow {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover .action-arrow {
+            color: #00d4ff;
+            transform: translateX(5px);
+        }
+        
+        .welcome-section {
+            background: rgba(20, 25, 41, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Emergency Floating Button */
+        .emergency-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.4);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            animation: pulse-emergency 2s infinite;
+        }
+
+        .emergency-float:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.6);
+        }
+
+        @keyframes pulse-emergency {
+            0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 71, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+
+        .emergency-tooltip {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+        }
+
+        .emergency-float:hover + .emergency-tooltip {
+            opacity: 1;
+        }
+
+        /* Priority Status Branding */
+        .appointment-status.priority {
+            background: rgba(255, 71, 87, 0.2) !important;
+            color: #ff4757 !important;
+            border: 1px solid rgba(255, 71, 87, 0.3) !important;
+            font-weight: 700;
+            animation: pulse-emergency 2s infinite;
+        }
+    </style>
+  </head>
+  <body>
+    <div class="premium-bg"></div>
+    
+    <!-- Emergency Button -->
+    <div class="emergency-float" onclick="handleGlobalEmergency()" id="emergencyBtn">🚨</div>
+    <div class="emergency-tooltip">Emergency Help</div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/navigation.js"></script>
+    <script src="/js/dashboard.js"></script>
+    
+    <div class="dashboard-container">
+      <!-- Welcome Section -->
+      <section class="welcome-section">
+        <div class="welcome-content">
+          <div class="welcome-text">
+            <h1>Welcome back, <span id="userName">User</span>! 👋</h1>
+            <p class="welcome-subtitle">Your health journey continues today</p>
+          </div>
+          <div class="welcome-stats">
+            <div class="stat-card">
+              <div class="stat-number" id="totalAppointments">0</div>
+              <div class="stat-label">Total Appointments</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="upcomingAppointments">0</div>
+              <div class="stat-label">Upcoming</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="healthScore">--</div>
+              <div class="stat-label">Health Score</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3D Rotating Medical Logo -->
+      <section class="rotating-logo-section">
+        <h2>Advanced Medical AI</h2>
+        <div class="rotating-3d">
+          <div class="rotating-3d-inner">
+            <img src="/assets/images/medical-logo-front.png" class="rotating-3d-image" alt="Medical AI Front">
+            <img src="/assets/images/medical-logo-back.png" class="rotating-3d-image-back" alt="Medical AI Back">
+          </div>
+        </div>
+        <p>Experience the future of healthcare with our AI-powered medical system</p>
+      </section>
+
+      <!-- Quick Actions Grid -->
+      <section class="quick-actions-section">
+        <h2 class="section-title">🚀 Quick Actions</h2>
+        <div class="actions-grid">
+          <div class="action-card primary" onclick="window.location.href='/symptom-analyzer.html'">
+            <div class="action-icon">🧬</div>
+            <div class="action-content">
+              <h3>Symptom Analyzer</h3>
+              <p>AI-powered visual symptom analysis</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+          
+          <div class="action-card secondary" onclick="window.location.href='/ai-booking.html'">
+            <div class="action-icon">🤖</div>
+            <div class="action-content">
+              <h3>AI Smart Booking</h3>
+              <p>Intelligent appointment scheduling</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+          
+          <div class="action-card tertiary" onclick="window.location.href='/chat.html'">
+            <div class="action-icon">💬</div>
+            <div class="action-content">
+              <h3>AI Assistant</h3>
+              <p>24/7 health guidance & support</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+          
+          <div class="action-card quaternary" onclick="window.location.href='/disease-assistance.html'">
+            <div class="action-icon">🦠</div>
+            <div class="action-content">
+              <h3>Disease Info</h3>
+              <p>Explore medical conditions</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+
+          <div class="action-card quaternary" onclick="window.location.href='/disease-detection.html'" style="background: rgba(204, 0, 255, 0.05);">
+            <div class="action-icon">🔬</div>
+            <div class="action-content">
+              <h3>Disease Predict</h3>
+              <p>Predict diseases from vitals</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+
+          <div class="action-card quaternary" onclick="window.location.href='/diet-planner.html'" style="background: rgba(46, 204, 113, 0.05);">
+            <div class="action-icon">🥗</div>
+            <div class="action-content">
+              <h3>Diet & Menu</h3>
+              <p>AI diet and timetable</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+
+          <div class="action-card quaternary" onclick="generateReport()">
+            <div class="action-icon">📄</div>
+            <div class="action-content">
+              <h3>Generate Report</h3>
+              <p>Export your AI health analytics</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+
+          <div class="action-card quaternary" onclick="window.location.href='/prescriptions.html'">
+            <div class="action-icon">💊</div>
+            <div class="action-content">
+              <h3>Prescriptions</h3>
+              <p>View your active medications</p>
+            </div>
+            <div class="action-arrow">→</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Content Grid -->
+      <div class="content-grid">
+        <!-- Upcoming Appointments -->
+        <section class="appointments-section">
+          <div class="section-header">
+            <h2 class="section-title">📅 Upcoming Appointments</h2>
+            <button class="btn btn-primary" onclick="window.location.href='/ai-booking.html'">+ Book New</button>
+          </div>
+          <div id="appointmentsList" class="appointments-list">
+            <div class="loading-state">
+              <div class="loading-spinner"></div>
+              <p>Loading appointments...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Prescriptions Section -->
+        <section class="prescriptions-section">
+          <div class="section-header">
+            <h2 class="section-title">💊 Recent Prescriptions</h2>
+            <button class="btn btn-secondary" onclick="window.location.href='/prescriptions.html'">View All</button>
+          </div>
+          <div id="prescriptions-list" class="prescriptions-cards">
+            <p>Loading prescriptions...</p>
+          </div>
+        </section>
+
+        <!-- Health Overview -->
+        <section class="health-overview-section">
+          <div class="section-header">
+            <h2 class="section-title">💚 Health Overview</h2>
+          </div>
+          <div class="health-cards" id="healthOverviewCards">
+            <!-- BMI Score Card -->
+            <div class="health-card" style="border-left: 5px solid var(--secondary-color);">
+              <div class="health-icon">⚖️</div>
+              <div class="health-info">
+                <h4>Body Mass Index</h4>
+                <div class="health-status" id="bmiValue" style="font-size: 1.4rem; font-weight: 800;">--</div>
+              </div>
+            </div>
+            <!-- Weight Status Card -->
+            <div class="health-card">
+              <div class="health-icon">🩺</div>
+              <div class="health-info">
+                <h4>Health Status</h4>
+                <div class="health-status moderate" id="bmiStatus">Vitals Missing</div>
+              </div>
+            </div>
+            <!-- Height Card -->
+            <div class="health-card">
+              <div class="health-icon">📏</div>
+              <div class="health-info">
+                <h4>Patient Height</h4>
+                <div class="health-status good" id="dispHeight">-- cm</div>
+              </div>
+            </div>
+            <!-- Weight Card -->
+            <div class="health-card">
+              <div class="health-icon">🏋️</div>
+              <div class="health-info">
+                <h4>Patient Weight</h4>
+                <div class="health-status good" id="dispWeight">-- kg</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vitals Update Modal -->
+        <div id="vitals-modal" class="premium-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2000; width: 350px;">
+          <h3>Update Weekly Vitals</h3>
+          <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 20px;">Keep your clinical records up to date.</p>
+          <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="update-weight" class="form-control" placeholder="70">
+          </div>
+          <div class="form-group">
+            <label>Height (cm)</label>
+            <input type="number" id="update-height" class="form-control" placeholder="175">
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn btn-primary" style="flex: 1;" onclick="submitVitals()">Save</button>
+            <button class="btn btn-ghost" style="flex: 1;" onclick="document.getElementById('vitals-modal').style.display='none'">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <section class="activity-section">
+          <div class="section-header">
+            <h2 class="section-title">📊 Recent Activity</h2>
+            <button class="btn btn-ghost" onclick="window.location.href='/symptom-analyzer.html'">View All</button>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-icon">🧬</div>
+              <div class="activity-content">
+                <h4>Symptom Analysis</h4>
+                <p>Completed full body symptom check</p>
+                <span class="activity-time">2 hours ago</span>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="activity-icon">💬</div>
+              <div class="activity-content">
+                <h4>AI Chat</h4>
+                <p>Consulted about headache symptoms</p>
+                <span class="activity-time">1 day ago</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+      </div>
+
+      <!-- Guardian Info -->
+      <section class="guardian-section">
+        <div class="guardian-card">
+          <div class="guardian-info">
+            <div class="guardian-icon">👥</div>
+            <div class="guardian-details">
+              <h3>Guardian Information</h3>
+              <p><strong>Name:</strong> <span id="guardianName">--</span></p>
+              <p><strong>Contact:</strong> <span id="guardianPhone">--</span></p>
+            </div>
+          </div>
+          <div class="guardian-status">
+            <div class="status-indicator active"></div>
+            <span>Guardian alerts active</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Dashboard Logic initialized above -->
+  </body>
+</html>

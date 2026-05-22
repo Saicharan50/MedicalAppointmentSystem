@@ -1,0 +1,1120 @@
+<!-- AI Suggestion Widget - Can be embedded in any page -->
+<div id="aiSuggestionWidget" class="ai-suggestion-widget" style="display: none;">
+    <div class="widget-header">
+        <div class="widget-title">
+            <span class="ai-icon">🤖</span>
+            <h3>AI Health Assistant</h3>
+        </div>
+        <div class="widget-controls">
+            <button class="minimize-btn" onclick="minimizeWidget()">−</button>
+            <button class="close-btn" onclick="closeWidget()">×</button>
+        </div>
+    </div>
+    
+    <div class="widget-content">
+        <div class="suggestion-categories">
+            <button class="category-tab active" onclick="showSuggestionCategory('immediate')">Immediate</button>
+            <button class="category-tab" onclick="showSuggestionCategory('preventive')">Preventive</button>
+            <button class="category-tab" onclick="showSuggestionCategory('lifestyle')">Lifestyle</button>
+            <button class="category-tab" onclick="showSuggestionCategory('personalized')">AI Insights</button>
+        </div>
+        
+        <div id="suggestionsList" class="suggestions-list">
+            <!-- Suggestions will be loaded here -->
+        </div>
+        
+        <div class="widget-footer">
+            <button class="refresh-btn" onclick="refreshSuggestions()">🔄 Refresh</button>
+            <button class="settings-btn" onclick="openWidgetSettings()">⚙️ Settings</button>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Button to open AI Assistant -->
+<div id="aiAssistantFab" class="ai-assistant-fab" onclick="toggleAIAssistant()">
+    <span class="fab-icon">🤖</span>
+    <span class="fab-text">AI Assistant</span>
+</div>
+
+<!-- AI Settings Modal -->
+<div id="aiSettingsModal" class="ai-modal" style="display: none;">
+    <div class="ai-modal-content">
+        <div class="ai-modal-header">
+            <h3>AI Assistant Settings</h3>
+            <button class="close-btn" onclick="closeAISettings()">×</button>
+        </div>
+        <div class="ai-modal-body">
+            <div class="setting-group">
+                <h4>Suggestion Preferences</h4>
+                <label>
+                    <input type="checkbox" id="enableImmediateSuggestions" checked>
+                    Enable immediate suggestions
+                </label>
+                <label>
+                    <input type="checkbox" id="enablePreventiveSuggestions" checked>
+                    Enable preventive care suggestions
+                </label>
+                <label>
+                    <input type="checkbox" id="enableLifestyleSuggestions" checked>
+                    Enable lifestyle recommendations
+                </label>
+                <label>
+                    <input type="checkbox" id="enablePersonalizedSuggestions" checked>
+                    Enable personalized AI insights
+                </label>
+            </div>
+            
+            <div class="setting-group">
+                <h4>Notification Settings</h4>
+                <label>
+                    <input type="checkbox" id="enableNotifications" checked>
+                    Enable AI notifications
+                </label>
+                <label>
+                    <input type="checkbox" id="soundNotifications">
+                    Enable sound notifications
+                </label>
+                <div class="frequency-setting">
+                    <label for="suggestionFrequency">Suggestion Frequency:</label>
+                    <select id="suggestionFrequency">
+                        <option value="real-time">Real-time</option>
+                        <option value="hourly">Hourly</option>
+                        <option value="daily" selected>Daily</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h4>Health Focus Areas</h4>
+                <label>
+                    <input type="checkbox" id="focusMentalHealth" checked>
+                    Mental health & stress
+                </label>
+                <label>
+                    <input type="checkbox" id="focusPhysicalHealth" checked>
+                    Physical health & fitness
+                </label>
+                <label>
+                    <input type="checkbox" id="focusNutrition" checked>
+                    Nutrition & diet
+                </label>
+                <label>
+                    <input type="checkbox" id="focusSleep" checked>
+                    Sleep quality
+                </label>
+                <label>
+                    <input type="checkbox" id="focusMedication">
+                    Medication adherence
+                </label>
+            </div>
+            
+            <div class="setting-group">
+                <h4>AI Learning</h4>
+                <label>
+                    <input type="checkbox" id="enableLearning" checked>
+                    Allow AI to learn from your health patterns
+                </label>
+                <label>
+                    <input type="checkbox" id="shareAnonymousData">
+                    Share anonymous data to improve AI for everyone
+                </label>
+            </div>
+        </div>
+        <div class="ai-modal-footer">
+            <button class="btn btn-secondary" onclick="closeAISettings()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveAISettings()">Save Settings</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// AI Suggestion Widget Controller
+class AISuggestionWidget {
+    constructor() {
+        this.isVisible = false;
+        this.isMinimized = false;
+        this.currentCategory = 'immediate';
+        this.suggestions = {};
+        this.settings = this.loadSettings();
+        this.refreshInterval = null;
+        this.aiAssistant = null;
+    }
+
+    async initialize() {
+        try {
+            // Initialize AI Assistant
+            if (typeof aiHealthAssistant !== 'undefined') {
+                this.aiAssistant = aiHealthAssistant;
+                // Initialize with current user ID (would get from session)
+                await this.aiAssistant.initialize('current_user');
+            }
+
+            // Load initial suggestions
+            await this.loadSuggestions();
+            
+            // Set up auto-refresh based on settings
+            this.setupAutoRefresh();
+            
+            // Show widget after initialization
+            this.showWidget();
+            
+        } catch (error) {
+            console.error('AI Widget initialization failed:', error);
+        }
+    }
+
+    async loadSuggestions() {
+        try {
+            const context = await this.getCurrentContext();
+            
+            if (this.aiAssistant) {
+                const allSuggestions = await this.aiAssistant.generateSuggestions(context);
+                this.suggestions = allSuggestions;
+            } else {
+                // Fallback suggestions if AI assistant not available
+                this.suggestions = this.getFallbackSuggestions(context);
+            }
+            
+            this.displaySuggestions(this.currentCategory);
+            
+        } catch (error) {
+            console.error('Failed to load suggestions:', error);
+            this.displayError('Failed to load AI suggestions');
+        }
+    }
+
+    async getCurrentContext() {
+        // Get current health context from page or user data
+        return {
+            symptoms: this.getCurrentSymptoms(),
+            severity: this.getCurrentSeverity(),
+            page: this.getCurrentPage(),
+            timeOfDay: new Date().getHours(),
+            recentActivity: this.getRecentActivity()
+        };
+    }
+
+    getCurrentSymptoms() {
+        // Extract symptoms from current page or recent inputs
+        const symptoms = [];
+        
+        // Check if we're on a page with symptom data
+        if (typeof currentSymptoms !== 'undefined') {
+            symptoms.push(...currentSymptoms);
+        }
+        
+        // Check localStorage for recent symptoms
+        const recentSymptoms = localStorage.getItem('recentSymptoms');
+        if (recentSymptoms) {
+            symptoms.push(...JSON.parse(recentSymptoms));
+        }
+        
+        return symptoms;
+    }
+
+    getCurrentSeverity() {
+        // Get current severity level
+        if (typeof currentSeverity !== 'undefined') {
+            return currentSeverity;
+        }
+        
+        // Check recent health data
+        const recentData = localStorage.getItem('recentHealthData');
+        if (recentData) {
+            const data = JSON.parse(recentData);
+            return data.severity || 'mild';
+        }
+        
+        return 'mild';
+    }
+
+    getCurrentPage() {
+        // Get current page identifier
+        const path = window.location.pathname;
+        return path.split('/').pop().replace('.html', '') || 'dashboard';
+    }
+
+    getRecentActivity() {
+        // Get recent user activity
+        const activity = localStorage.getItem('recentActivity');
+        return activity ? JSON.parse(activity) : [];
+    }
+
+    getFallbackSuggestions(context) {
+        // Fallback suggestions when AI assistant is not available
+        return {
+            immediate: [
+                {
+                    type: 'immediate',
+                    priority: 'medium',
+                    icon: '💧',
+                    title: 'Stay Hydrated',
+                    suggestion: 'Remember to drink water regularly throughout the day.',
+                    action: 'Log water intake',
+                    category: 'hydration'
+                }
+            ],
+            preventive: [
+                {
+                    type: 'preventive',
+                    priority: 'low',
+                    icon: '🏃',
+                    title: 'Daily Movement',
+                    suggestion: 'Take regular breaks to stretch and move around.',
+                    action: 'Set movement reminder',
+                    category: 'physical_activity'
+                }
+            ],
+            lifestyle: [
+                {
+                    type: 'lifestyle',
+                    priority: 'low',
+                    icon: '🥗',
+                    title: 'Healthy Eating',
+                    suggestion: 'Include more fruits and vegetables in your meals.',
+                    action: 'View nutrition tips',
+                    category: 'nutrition'
+                }
+            ],
+            personalized: [
+                {
+                    type: 'personalized',
+                    priority: 'low',
+                    icon: '🤖',
+                    title: 'AI Tip',
+                    suggestion: 'AI suggestions will become more personalized as you use the system.',
+                    action: 'Continue using the app',
+                    category: 'ai_insight'
+                }
+            ]
+        };
+    }
+
+    displaySuggestions(category) {
+        const suggestionsList = document.getElementById('suggestionsList');
+        
+        if (!this.suggestions[category] || this.suggestions[category].length === 0) {
+            suggestionsList.innerHTML = `
+                <div class="no-suggestions">
+                    <p>No suggestions available in this category right now.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const categorySuggestions = this.suggestions[category].filter(suggestion => 
+            this.isSuggestionEnabled(suggestion.category)
+        );
+        
+        suggestionsList.innerHTML = categorySuggestions.map(suggestion => `
+            <div class="suggestion-item priority-${suggestion.priority}" onclick="executeSuggestionAction('${suggestion.action}', '${suggestion.category}')">
+                <div class="suggestion-header">
+                    <span class="suggestion-icon">${suggestion.icon}</span>
+                    <div class="suggestion-title">
+                        <h4>${suggestion.title}</h4>
+                        <span class="suggestion-category">${suggestion.category.replace('_', ' ')}</span>
+                    </div>
+                    <span class="suggestion-priority priority-${suggestion.priority}">${suggestion.priority}</span>
+                </div>
+                <div class="suggestion-content">
+                    <p>${suggestion.suggestion}</p>
+                </div>
+                <div class="suggestion-action">
+                    <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); executeSuggestionAction('${suggestion.action}', '${suggestion.category}')">
+                        ${suggestion.action}
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    isSuggestionEnabled(category) {
+        // Check if suggestion category is enabled in settings
+        const categoryMap = {
+            'symptom_management': 'enableImmediateSuggestions',
+            'safety': 'enableImmediateSuggestions',
+            'mental_health': 'enableImmediateSuggestions',
+            'physical_activity': 'enableLifestyleSuggestions',
+            'sleep': 'enableLifestyleSuggestions',
+            'nutrition': 'enableLifestyleSuggestions',
+            'hydration': 'enableLifestyleSuggestions',
+            'seasonal_care': 'enablePreventiveSuggestions',
+            'preventive_care': 'enablePreventiveSuggestions',
+            'chronic_prevention': 'enablePreventiveSuggestions',
+            'preparedness': 'enablePreventiveSuggestions',
+            'ai_insight': 'enablePersonalizedSuggestions',
+            'historical_pattern': 'enablePersonalizedSuggestions',
+            'family_history': 'enablePersonalizedSuggestions'
+        };
+        
+        const settingKey = categoryMap[category] || 'enablePersonalizedSuggestions';
+        return this.settings[settingKey] !== false;
+    }
+
+    showWidget() {
+        const widget = document.getElementById('aiSuggestionWidget');
+        const fab = document.getElementById('aiAssistantFab');
+        
+        widget.style.display = 'block';
+        fab.style.display = 'none';
+        this.isVisible = true;
+        
+        // Animate in
+        setTimeout(() => {
+            widget.classList.add('visible');
+        }, 100);
+    }
+
+    hideWidget() {
+        const widget = document.getElementById('aiSuggestionWidget');
+        const fab = document.getElementById('aiAssistantFab');
+        
+        widget.classList.remove('visible');
+        setTimeout(() => {
+            widget.style.display = 'none';
+            fab.style.display = 'flex';
+        }, 300);
+        
+        this.isVisible = false;
+    }
+
+    minimizeWidget() {
+        const widget = document.getElementById('aiSuggestionWidget');
+        this.isMinimized = !this.isMinimized;
+        
+        if (this.isMinimized) {
+            widget.classList.add('minimized');
+        } else {
+            widget.classList.remove('minimized');
+        }
+    }
+
+    setupAutoRefresh() {
+        // Clear existing interval
+        if (this.refreshInterval) {
+            clearInterval(this.refreshInterval);
+        }
+        
+        // Set up new interval based on settings
+        const frequency = this.settings.suggestionFrequency || 'daily';
+        const intervals = {
+            'real-time': 60000,      // 1 minute
+            'hourly': 3600000,       // 1 hour
+            'daily': 86400000,       // 24 hours
+            'weekly': 604800000      // 7 days
+        };
+        
+        const intervalMs = intervals[frequency] || intervals.daily;
+        
+        this.refreshInterval = setInterval(() => {
+            this.loadSuggestions();
+        }, intervalMs);
+    }
+
+    refreshSuggestions() {
+        // Show loading state
+        const suggestionsList = document.getElementById('suggestionsList');
+        suggestionsList.innerHTML = '<div class="loading-suggestions">🔄 Loading fresh suggestions...</div>';
+        
+        // Load new suggestions
+        this.loadSuggestions();
+    }
+
+    loadSettings() {
+        const savedSettings = localStorage.getItem('aiWidgetSettings');
+        if (savedSettings) {
+            return JSON.parse(savedSettings);
+        }
+        
+        // Default settings
+        return {
+            enableImmediateSuggestions: true,
+            enablePreventiveSuggestions: true,
+            enableLifestyleSuggestions: true,
+            enablePersonalizedSuggestions: true,
+            enableNotifications: true,
+            soundNotifications: false,
+            suggestionFrequency: 'daily',
+            focusMentalHealth: true,
+            focusPhysicalHealth: true,
+            focusNutrition: true,
+            focusSleep: true,
+            focusMedication: false,
+            enableLearning: true,
+            shareAnonymousData: false
+        };
+    }
+
+    saveSettings(settings) {
+        this.settings = { ...this.settings, ...settings };
+        localStorage.setItem('aiWidgetSettings', JSON.stringify(this.settings));
+        this.setupAutoRefresh();
+        this.loadSuggestions(); // Reload suggestions with new settings
+    }
+
+    displayError(message) {
+        const suggestionsList = document.getElementById('suggestionsList');
+        suggestionsList.innerHTML = `
+            <div class="error-message">
+                <p>⚠️ ${message}</p>
+                <button class="btn btn-sm btn-secondary" onclick="aiWidget.refreshSuggestions()">Retry</button>
+            </div>
+        `;
+    }
+}
+
+// Initialize AI Widget
+let aiWidget;
+
+// Global functions for widget control
+function toggleAIAssistant() {
+    if (!aiWidget) {
+        aiWidget = new AISuggestionWidget();
+        aiWidget.initialize();
+    } else {
+        if (aiWidget.isVisible) {
+            aiWidget.hideWidget();
+        } else {
+            aiWidget.showWidget();
+        }
+    }
+}
+
+function minimizeWidget() {
+    if (aiWidget) {
+        aiWidget.minimizeWidget();
+    }
+}
+
+function closeWidget() {
+    if (aiWidget) {
+        aiWidget.hideWidget();
+    }
+}
+
+function showSuggestionCategory(category) {
+    // Update active tab
+    document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Display suggestions for selected category
+    if (aiWidget) {
+        aiWidget.currentCategory = category;
+        aiWidget.displaySuggestions(category);
+    }
+}
+
+function refreshSuggestions() {
+    if (aiWidget) {
+        aiWidget.refreshSuggestions();
+    }
+}
+
+function openWidgetSettings() {
+    document.getElementById('aiSettingsModal').style.display = 'block';
+}
+
+function closeAISettings() {
+    document.getElementById('aiSettingsModal').style.display = 'none';
+}
+
+function saveAISettings() {
+    if (!aiWidget) return;
+    
+    const settings = {
+        enableImmediateSuggestions: document.getElementById('enableImmediateSuggestions').checked,
+        enablePreventiveSuggestions: document.getElementById('enablePreventiveSuggestions').checked,
+        enableLifestyleSuggestions: document.getElementById('enableLifestyleSuggestions').checked,
+        enablePersonalizedSuggestions: document.getElementById('enablePersonalizedSuggestions').checked,
+        enableNotifications: document.getElementById('enableNotifications').checked,
+        soundNotifications: document.getElementById('soundNotifications').checked,
+        suggestionFrequency: document.getElementById('suggestionFrequency').value,
+        focusMentalHealth: document.getElementById('focusMentalHealth').checked,
+        focusPhysicalHealth: document.getElementById('focusPhysicalHealth').checked,
+        focusNutrition: document.getElementById('focusNutrition').checked,
+        focusSleep: document.getElementById('focusSleep').checked,
+        focusMedication: document.getElementById('focusMedication').checked,
+        enableLearning: document.getElementById('enableLearning').checked,
+        shareAnonymousData: document.getElementById('shareAnonymousData').checked
+    };
+    
+    aiWidget.saveSettings(settings);
+    closeAISettings();
+    
+    // Show success message
+    if (settings.enableNotifications) {
+        showNotification('AI Assistant settings saved successfully!', 'success');
+    }
+}
+
+function executeSuggestionAction(action, category) {
+    // Handle suggestion actions
+    console.log(`Executing action: ${action} from category: ${category}`);
+    
+    // Route to appropriate action based on category and action
+    switch (category) {
+        case 'hydration':
+            if (action.includes('water')) {
+                // Navigate to daily tracking or show water intake modal
+                window.location.href = '/daily-tracking.html';
+            }
+            break;
+            
+        case 'physical_activity':
+            if (action.includes('movement') || action.includes('exercise')) {
+                // Show exercise suggestions or navigate to exercise tracking
+                showNotification('Great! Remember to take regular movement breaks.', 'info');
+            }
+            break;
+            
+        case 'nutrition':
+            if (action.includes('nutrition')) {
+                // Navigate to nutrition guidance
+                window.location.href = '/treatment-guidance.html#nutrition';
+            }
+            break;
+            
+        case 'mental_health':
+            if (action.includes('breathing') || action.includes('meditation')) {
+                // Show breathing exercise modal
+                showBreathingExercise();
+            }
+            break;
+            
+        case 'medication_education':
+            if (action.includes('medication')) {
+                // Navigate to medication tracking
+                window.location.href = '/daily-tracking.html#medications';
+            }
+            break;
+            
+        case 'emergency':
+            if (action.includes('emergency')) {
+                // Navigate to emergency page
+                window.location.href = '/emergency-alert.html';
+            }
+            break;
+            
+        default:
+            // Generic action handler
+            showNotification(`Action noted: ${action}`, 'info');
+    }
+    
+    // Log the action for AI learning
+    if (aiWidget && aiWidget.settings.enableLearning) {
+        logSuggestionAction(action, category);
+    }
+}
+
+function showBreathingExercise() {
+    // Simple breathing exercise modal
+    const modal = document.createElement('div');
+    modal.className = 'breathing-exercise-modal';
+    modal.innerHTML = `
+        <div class="breathing-content">
+            <h3>🧘 Breathing Exercise</h3>
+            <p>Follow the circle for deep breathing:</p>
+            <div class="breathing-circle"></div>
+            <p>Inhale as the circle expands, exhale as it contracts.</p>
+            <button class="btn btn-primary" onclick="this.parentElement.parentElement.remove()">Close</button>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Animate breathing circle
+    const circle = modal.querySelector('.breathing-circle');
+    circle.style.animation = 'breathing 4s infinite ease-in-out';
+}
+
+function logSuggestionAction(action, category) {
+    // Log user actions for AI learning
+    const actionLog = {
+        action,
+        category,
+        timestamp: new Date().toISOString(),
+        page: window.location.pathname
+    };
+    
+    let logs = JSON.parse(localStorage.getItem('suggestionActionLogs') || '[]');
+    logs.push(actionLog);
+    
+    // Keep only last 100 logs
+    if (logs.length > 100) {
+        logs = logs.slice(-100);
+    }
+    
+    localStorage.setItem('suggestionActionLogs', JSON.stringify(logs));
+}
+
+function showNotification(message, type = 'info') {
+    // Show notification if enabled in settings
+    if (aiWidget && aiWidget.settings.enableNotifications) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('AI Health Assistant', {
+                body: message,
+                icon: '/images/ai-icon.png'
+            });
+        }
+    }
+    
+    // Also show in-page notification
+    console.log('AI Notification:', message);
+}
+
+// Auto-initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Show FAB after a short delay
+    setTimeout(() => {
+        const fab = document.getElementById('aiAssistantFab');
+        if (fab) {
+            fab.style.display = 'flex';
+        }
+    }, 2000);
+});
+
+// Close modals by clicking outside
+window.addEventListener('click', function(event) {
+    if (event.target.classList.contains('ai-modal')) {
+        event.target.style.display = 'none';
+    }
+});
+</script>
+
+<style>
+/* AI Suggestion Widget Styles */
+.ai-suggestion-widget {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 380px;
+    max-height: 600px;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    transform: translateX(400px);
+    transition: all 0.3s ease;
+}
+
+.ai-suggestion-widget.visible {
+    transform: translateX(0);
+}
+
+.ai-suggestion-widget.minimized {
+    max-height: 60px;
+    overflow: hidden;
+}
+
+.widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--primary);
+    color: white;
+    border-radius: 12px 12px 0 0;
+}
+
+.widget-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.widget-title h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.ai-icon {
+    font-size: 1.2rem;
+}
+
+.widget-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.widget-controls button {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.widget-controls button:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.widget-content {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.suggestion-categories {
+    display: flex;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    gap: 0.25rem;
+}
+
+.category-tab {
+    flex: 1;
+    padding: 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.category-tab.active {
+    background: var(--primary);
+    color: white;
+}
+
+.category-tab:hover:not(.active) {
+    background: var(--surface);
+}
+
+.suggestions-list {
+    padding: 1rem;
+}
+
+.suggestion-item {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.suggestion-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.suggestion-item.priority-high {
+    border-left-color: #e74c3c;
+}
+
+.suggestion-item.priority-medium {
+    border-left-color: #f39c12;
+}
+
+.suggestion-item.priority-low {
+    border-left-color: #27ae60;
+}
+
+.suggestion-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.suggestion-icon {
+    font-size: 1.5rem;
+}
+
+.suggestion-title {
+    flex: 1;
+}
+
+.suggestion-title h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text);
+}
+
+.suggestion-category {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.suggestion-priority {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 10px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.suggestion-priority.priority-high {
+    background: #ffe4e4;
+    color: #e74c3c;
+}
+
+.suggestion-priority.priority-medium {
+    background: #fff4e4;
+    color: #f39c12;
+}
+
+.suggestion-priority.priority-low {
+    background: #e4f4e4;
+    color: #27ae60;
+}
+
+.suggestion-content p {
+    margin: 0 0 0.75rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.suggestion-action {
+    text-align: right;
+}
+
+.widget-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.widget-footer button {
+    padding: 0.4rem 0.8rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.refresh-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.settings-btn {
+    background: var(--secondary);
+    color: white;
+}
+
+/* Floating Action Button */
+.ai-assistant-fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: var(--primary);
+    color: white;
+    border-radius: 50px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.ai-assistant-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.fab-icon {
+    font-size: 1.5rem;
+}
+
+.fab-text {
+    font-weight: 600;
+}
+
+/* AI Settings Modal */
+.ai-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.ai-modal-content {
+    background: var(--card);
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.ai-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.ai-modal-header h3 {
+    margin: 0;
+    color: var(--text);
+}
+
+.ai-modal-body {
+    padding: 1.5rem;
+}
+
+.setting-group {
+    margin-bottom: 1.5rem;
+}
+
+.setting-group h4 {
+    margin: 0 0 1rem 0;
+    color: var(--text);
+    font-size: 1rem;
+}
+
+.setting-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+}
+
+.setting-group input[type="checkbox"] {
+    width: auto;
+}
+
+.frequency-setting {
+    margin-top: 1rem;
+}
+
+.frequency-setting label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.frequency-setting select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+}
+
+.ai-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+/* Breathing Exercise Modal */
+.breathing-exercise-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+}
+
+.breathing-content {
+    background: var(--card);
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    max-width: 400px;
+}
+
+.breathing-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--primary);
+    margin: 1rem auto;
+}
+
+@keyframes breathing {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+/* Utility styles */
+.no-suggestions {
+    text-align: center;
+    color: var(--muted);
+    padding: 2rem;
+}
+
+.loading-suggestions {
+    text-align: center;
+    color: var(--primary);
+    padding: 2rem;
+}
+
+.error-message {
+    text-align: center;
+    color: var(--danger);
+    padding: 1rem;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .ai-suggestion-widget {
+        width: calc(100vw - 40px);
+        right: 20px;
+        left: 20px;
+        max-height: 70vh;
+    }
+    
+    .ai-assistant-fab {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .fab-text {
+        display: none;
+    }
+    
+    .suggestion-categories {
+        flex-wrap: wrap;
+    }
+    
+    .category-tab {
+        font-size: 0.75rem;
+        padding: 0.4rem;
+    }
+}
+</style>

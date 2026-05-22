@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Profile | Medical AI Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-glow: #00d4ff;
+            --secondary-glow: #0066ff;
+            --accent-red: #ff4757;
+            --glass-bg: rgba(15, 23, 42, 0.9);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #020617;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .view-mode .editable-input { display: none !important; }
+        .view-mode .info-value { display: block !important; }
+        .view-mode .btn-save-group { display: none !important; }
+        .view-mode .btn-edit-main { display: block !important; }
+
+        .edit-mode .editable-input { display: block !important; }
+        .edit-mode .info-value { display: none !important; }
+        .edit-mode .btn-save-group { display: block !important; }
+        .edit-mode .btn-edit-main { display: none !important; }
+
+        .profile-wrapper {
+            max-width: 1200px;
+            margin: 100px auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .avatar-box {
+            width: 120px; height: 120px; margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
+            border-radius: 30px; display: flex; align-items: center; justify-content: center;
+            font-size: 3.5rem; color: white; transform: rotate(-3deg);
+        }
+
+        .btn-edit-main, .btn-save, .btn-cancel {
+            width: 100%; padding: 15px; border-radius: 15px; border: none;
+            font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+
+        .btn-edit-main { background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow)); color: white; }
+        .btn-save { background: #10b981; color: white; }
+        .btn-cancel { background: rgba(255,255,255,0.05); color: #94a3b8; }
+
+        .info-label { color: #64748b; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin: 15px 0 5px; display: block; }
+        .info-value { font-size: 1.1rem; color: #f1f5f9; min-height: 1.5rem; }
+        .editable-input { width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 10px; border-radius: 10px; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+    </style>
+</head>
+<body class="view-mode">
+    <script src="js/navigation.js"></script>
+
+    <div class="profile-wrapper">
+        <aside>
+            <div class="card">
+                <div class="avatar-box" id="ident">S</div>
+                <h1 id="nameHeader" style="text-align: center; margin-bottom: 20px;">Patient</h1>
+                
+                <label class="info-label">Full Name</label>
+                <input type="text" id="in_name" class="editable-input">
+                <div class="info-value" id="out_name">--</div>
+
+                <label class="info-label">Phone Number</label>
+                <input type="text" id="in_phone" class="editable-input">
+                <div class="info-value" id="out_phone">--</div>
+
+                <button class="btn-edit-main" onclick="startEdit()">✏️ Edit Medical Record</button>
+                <div class="btn-save-group">
+                    <button class="btn-save" onclick="saveData()">✅ Save All Changes</button>
+                    <button class="btn-cancel" onclick="stopEdit()">Cancel</button>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <div class="card" style="margin-bottom: 30px;">
+                <h2 style="margin-bottom: 20px;">🧬 Biological Vitals</h2>
+                <div class="info-grid">
+                    <div>
+                        <label class="info-label">Gender</label>
+                        <select id="in_gender" class="editable-input">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div class="info-value" id="out_gender">--</div>
+                    </div>
+                    <div>
+                        <label class="info-label">Age</label>
+                        <input type="number" id="in_age" class="editable-input">
+                        <div class="info-value" id="out_age">--</div>
+                    </div>
+                    <div>
+                        <label class="info-label">Blood Type</label>
+                        <input type="text" id="in_blood" class="editable-input">
+                        <div class="info-value" id="out_blood">--</div>
+                    </div>
+                    <div>
+                        <label class="info-label">Height (cm)</label>
+                        <input type="number" id="in_height" step="0.1" class="editable-input">
+                        <div class="info-value" id="out_height">--</div>
+                    </div>
+                    <div>
+                        <label class="info-label">Weight (kg)</label>
+                        <input type="number" id="in_weight" step="0.1" class="editable-input">
+                        <div class="info-value" id="out_weight">--</div>
+                    </div>
+                    <div style="grid-column: span 2; background: rgba(0, 212, 255, 0.05); padding: 15px; border-radius: 15px; border: 1px solid rgba(0, 212, 255, 0.2); margin-top: 10px;">
+                        <label class="info-label" style="margin-top: 0; color: var(--primary-glow);">Calculated BMI Score</label>
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div id="out_bmi" style="font-size: 2.5rem; font-weight: 800; color: white;">--</div>
+                            <div>
+                                <div id="out_bmi_status" style="font-weight: 700; font-size: 1.1rem;">--</div>
+                                <div style="font-size: 0.8rem; color: #94a3b8;">Based on height & weight</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="full-width">
+                        <label class="info-label">Primary Address</label>
+                        <textarea id="in_addr" class="editable-input" rows="2"></textarea>
+                        <div class="info-value" id="out_addr">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 30px;">
+                <h2 style="margin-bottom: 20px;">🏥 Clinical History</h2>
+                <div class="info-grid">
+                    <div class="full-width">
+                        <label class="info-label">Medical Conditions</label>
+                        <textarea id="in_cond" class="editable-input" rows="2"></textarea>
+                        <div class="info-value" id="out_cond">--</div>
+                    </div>
+                    <div class="full-width">
+                        <label class="info-label">Serious Allergies</label>
+                        <textarea id="in_aller" class="editable-input" rows="2"></textarea>
+                        <div class="info-value" id="out_aller" style="color: var(--accent-red);">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">🛡️ Guardian & Emergency</h2>
+                <div class="info-grid">
+                    <div>
+                        <label class="info-label">Guardian Name</label>
+                        <input type="text" id="in_gname" class="editable-input">
+                        <div class="info-value" id="out_gname">--</div>
+                    </div>
+                    <div>
+                        <label class="info-label">Emergency Phone</label>
+                        <input type="text" id="in_gphone" class="editable-input">
+                        <div class="info-value" id="out_gphone">--</div>
+                    </div>
+                    <div class="full-width">
+                        <label class="info-label">Emergency Email</label>
+                        <input type="email" id="in_gemail" class="editable-input">
+                        <div class="info-value" id="out_gemail">--</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let userData = null;
+
+        function startEdit() {
+            document.body.className = 'edit-mode';
+            document.getElementById('in_name').value = userData.full_name || '';
+            document.getElementById('in_phone').value = userData.phone || '';
+            document.getElementById('in_gender').value = userData.gender || 'male';
+            document.getElementById('in_age').value = userData.age || '';
+            document.getElementById('in_blood').value = userData.blood_group || '';
+            document.getElementById('in_height').value = userData.height_cm || '';
+            document.getElementById('in_weight').value = userData.weight_kg || '';
+            document.getElementById('in_addr').value = userData.address || '';
+            document.getElementById('in_cond').value = userData.medical_conditions || '';
+            document.getElementById('in_aller').value = userData.allergies || '';
+            document.getElementById('in_gname').value = userData.guardian_name || '';
+            document.getElementById('in_gphone').value = userData.guardian_phone || '';
+            document.getElementById('in_gemail').value = userData.guardian_email || '';
+        }
+
+        function stopEdit() {
+            document.body.className = 'view-mode';
+        }
+
+        function renderProfile(data) {
+            userData = data;
+            document.getElementById('ident').textContent = data.full_name ? data.full_name.charAt(0) : 'U';
+            document.getElementById('nameHeader').textContent = data.full_name || 'Patient';
+            
+            document.getElementById('out_name').textContent = data.full_name || '--';
+            document.getElementById('out_phone').textContent = data.phone || '--';
+            document.getElementById('out_gender').textContent = data.gender || '--';
+            document.getElementById('out_age').textContent = data.age ? data.age + ' Years' : '--';
+            document.getElementById('out_blood').textContent = data.blood_group || '--';
+            document.getElementById('out_height').textContent = data.height_cm ? data.height_cm + ' cm' : '--';
+            document.getElementById('out_weight').textContent = data.weight_kg ? data.weight_kg + ' kg' : '--';
+            
+            // Calculate BMI
+            if (data.height_cm && data.weight_kg) {
+                const hM = data.height_cm / 100;
+                const bmi = (data.weight_kg / (hM * hM)).toFixed(1);
+                document.getElementById('out_bmi').textContent = bmi;
+                const status = document.getElementById('out_bmi_status');
+                if (bmi < 18.5) { status.textContent = 'Underweight'; status.style.color = '#ffb86c'; }
+                else if (bmi < 25) { status.textContent = 'Healthy Range'; status.style.color = '#50fa7b'; }
+                else if (bmi < 30) { status.textContent = 'Overweight'; status.style.color = '#ffb86c'; }
+                else { status.textContent = 'Obese'; status.style.color = '#ff5555'; }
+            }
+
+            document.getElementById('out_addr').textContent = data.address || '--';
+            document.getElementById('out_cond').textContent = data.medical_conditions || 'None';
+            document.getElementById('out_aller').textContent = data.allergies || 'None';
+            document.getElementById('out_gname').textContent = data.guardian_name || '--';
+            document.getElementById('out_gphone').textContent = data.guardian_phone || '--';
+            document.getElementById('out_gemail').textContent = data.guardian_email || '--';
+        }
+
+        async function saveData() {
+            const body = {
+                full_name: document.getElementById('in_name').value,
+                phone: document.getElementById('in_phone').value,
+                gender: document.getElementById('in_gender').value,
+                age: document.getElementById('in_age').value,
+                blood_group: document.getElementById('in_blood').value,
+                address: document.getElementById('in_addr').value,
+                medical_conditions: document.getElementById('in_cond').value,
+                allergies: document.getElementById('in_aller').value,
+                height_cm: document.getElementById('in_height').value,
+                weight_kg: document.getElementById('in_weight').value,
+                guardian_name: document.getElementById('in_gname').value,
+                guardian_phone: document.getElementById('in_gphone').value,
+                guardian_email: document.getElementById('in_gemail').value,
+                guardian_relationship: 'Guardian'
+            };
+
+            try {
+                await MedicalAI.request('/update-full-profile', { method: 'PUT', body });
+                renderProfile(body);
+                stopEdit();
+                const header = document.getElementById('nameHeader');
+                header.style.color = '#50fa7b';
+                setTimeout(() => header.style.color = 'white', 2000);
+            } catch (e) {
+                alert('Error saving: ' + e.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!MedicalAI.requireAuth()) return;
+            try {
+                const data = await MedicalAI.request('/me');
+                renderProfile(data);
+            } catch (e) { MedicalAI.logout(); }
+        });
+    </script>
+</body>
+</html>

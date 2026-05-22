@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doctors — Medical AI System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <script src="js/navigation.js"></script>
+    
+    <div class="container">
+      <h1>Find a doctor</h1>
+      <div class="card">
+        <label>Search</label>
+        <input type="search" id="q" placeholder="Name, specialty, or hospital" />
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="search">Search</button>
+        </div>
+      </div>
+      <div id="results" class="grid grid-2"></div>
+      <div id="msg" class="legend"></div>
+    </main>
+    <script src="/js/api.js"></script>
+    <script>
+      if (!MedicalAI.token()) MedicalAI.to('/login.html', true);
+
+      async function load(search) {
+        const results = document.getElementById('results');
+        const msg = document.getElementById('msg');
+        msg.textContent = 'Loading…';
+        results.innerHTML = '';
+        try {
+          const q = search ? '?search=' + encodeURIComponent(search) : '';
+          const rows = await MedicalAI.request('/doctors' + q);
+          msg.textContent = rows.length ? rows.length + ' doctor(s)' : 'No matches';
+          results.innerHTML = rows
+            .map(
+              (d) => `
+          <div class="card doctor-card">
+            <div class="spec">${escapeHtml(d.specialty)}</div>
+            <strong>${escapeHtml(d.name)}</strong>
+            <div class="legend">${escapeHtml(d.hospital)}</div>
+            <p class="legend" style="margin: 0">${escapeHtml(d.bio || '')}</p>
+            <a class="btn btn-primary" href="/book.html?doctor=${d.id}">Book</a>
+          </div>`
+            )
+            .join('');
+        } catch (e) {
+          msg.textContent = e.message;
+        }
+      }
+
+      function escapeHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      document.getElementById('search').onclick = () => load(document.getElementById('q').value.trim());
+      document.getElementById('q').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') load(e.target.value.trim());
+      });
+      load('');
+    </script>
+  </body>
+</html>
